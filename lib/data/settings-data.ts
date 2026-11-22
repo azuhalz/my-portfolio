@@ -5,18 +5,14 @@ export type AccountData = {
   email: string;
 };
 
-// Akun admin CMS (sementara data contoh, nanti dari backend)
-export const accountData: AccountData = {
-  name: "Zhafran",
-  email: "ahmadzuhalzhafran@gmail.com",
-};
-
 export type PasswordFormData = {
+  currentPassword: string;
   newPassword: string;
   confirmPassword: string;
 };
 
 export const initialPasswordFormData: PasswordFormData = {
+  currentPassword: "",
   newPassword: "",
   confirmPassword: "",
 };

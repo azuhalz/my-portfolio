@@ -62,13 +62,24 @@
   }
 }
 
-/* Chrome Autofill - CMS Login */
+/* Chrome Autofill - CMS Login & Form Inputs */
+.cms-login-input:-webkit-autofill,
+.cms-login-input:-webkit-autofill:hover,
+.cms-login-input:-webkit-autofill:focus,
+.cms-login-input:-webkit-autofill:active,
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0f0f1a inset;
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-out 0s;
+}
+
 .cms-login-input:-webkit-autofill,
 .cms-login-input:-webkit-autofill:hover,
 .cms-login-input:-webkit-autofill:focus,
 .cms-login-input:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0 1000px #05050a inset;
-  -webkit-text-fill-color: #ffffff;
-  caret-color: #ffffff;
-  transition: background-color 9999s ease-out 0s;
 }

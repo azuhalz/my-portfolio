@@ -1,19 +1,60 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { User, Mail } from "lucide-react";
 import { IconInputField } from "@/components/form/IconInputField";
 import { Button } from "@/components/ui/Button";
 import { SettingsSection } from "./SettingsSection";
 import { useDialog } from "@/hooks/useDialog";
-import { accountData, type AccountData } from "@/lib/data/settings-data";
+import { apiRequest } from "@/lib/api";
+import type { AccountData } from "@/lib/data/settings-data";
 
 export function ProfileSettingsSection() {
   const [profile, setProfile] = useState<AccountData>({
-    name: accountData.name,
-    email: accountData.email,
+    name: "",
+    email: "",
   });
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
   const { confirm, notify } = useDialog();
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function fetchProfile() {
+      try {
+        const admin = await apiRequest<AccountData>("/api/admin");
+
+        if (!isActive) return;
+
+        setProfile({
+          name: admin.name,
+          email: admin.email,
+        });
+      } catch (error) {
+        if (!isActive) return;
+
+        await notify({
+          tone: "danger",
+          title: "Failed to load profile",
+          description:
+            error instanceof Error ? error.message : "Something went wrong.",
+        });
+      } finally {
+        if (isActive) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void fetchProfile();
+
+    return () => {
+      isActive = false;
+    };
+  }, [notify]);
 
   const handleSubmit = async () => {
     if (!profile.name.trim()) {
@@ -39,14 +80,43 @@ export function ProfileSettingsSection() {
       description: `Your name will be set to "${profile.name}" and email to "${profile.email}".`,
       confirmLabel: "Update Profile",
     });
+
     if (!confirmed) return;
 
-    console.log("Updating profile:", profile);
-    await notify({
-      tone: "success",
-      title: "Profile updated",
-      description: "Your profile information has been successfully saved.",
-    });
+    setIsSaving(true);
+
+    try {
+      const updatedProfile = await apiRequest<AccountData>(
+        "/api/admin/profile",
+        {
+          method: "PUT",
+          body: {
+            name: profile.name,
+            email: profile.email,
+          },
+        },
+      );
+
+      setProfile({
+        name: updatedProfile.name,
+        email: updatedProfile.email,
+      });
+
+      await notify({
+        tone: "success",
+        title: "Profile updated",
+        description: "Your profile information has been successfully saved.",
+      });
+    } catch (error) {
+      await notify({
+        tone: "danger",
+        title: "Failed to update profile",
+        description:
+          error instanceof Error ? error.message : "Something went wrong.",
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -58,7 +128,7 @@ export function ProfileSettingsSection() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          handleSubmit();
+          void handleSubmit();
         }}
         className="flex flex-col gap-5"
       >
@@ -70,8 +140,10 @@ export function ProfileSettingsSection() {
           value={profile.name}
           onChange={(name) => setProfile((prev) => ({ ...prev, name }))}
           placeholder="Your Name"
+          disabled={isLoading || isSaving}
           required
         />
+
         <IconInputField
           label="Email"
           type="email"
@@ -80,16 +152,24 @@ export function ProfileSettingsSection() {
           value={profile.email}
           onChange={(email) => setProfile((prev) => ({ ...prev, email }))}
           placeholder="your.email@example.com"
+          disabled={isLoading || isSaving}
           required
         />
 
         <Button
           type="submit"
           variant="primary"
+          disabled={isLoading || isSaving}
           className="w-full px-5! py-2.5! text-sm rounded-lg! hover:translate-y-0!"
         >
           <User size={16} />
-          <span>Update Profile</span>
+          <span>
+            {isLoading
+              ? "Loading..."
+              : isSaving
+                ? "Updating..."
+                : "Update Profile"}
+          </span>
         </Button>
       </form>
     </SettingsSection>
