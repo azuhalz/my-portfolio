@@ -138,6 +138,7 @@ func main() {
 	mux.HandleFunc("GET /api/educations", educationHandler.GetAll)
 	mux.HandleFunc("GET /api/educations/{id}", educationHandler.GetByID)
 	mux.Handle("POST /api/educations", protect(educationHandler.Create))
+	mux.Handle("PUT /api/educations/reorder", protect(educationHandler.Reorder))
 	mux.Handle("PUT /api/educations/{id}", protect(educationHandler.Update))
 	mux.Handle("DELETE /api/educations/{id}", protect(educationHandler.Delete))
 

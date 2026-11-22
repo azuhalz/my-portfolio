@@ -1,24 +1,35 @@
 import { EducationForm } from "./EducationForm";
 import { useDialog } from "@/hooks/useDialog";
 import { useFormFields } from "@/hooks/useFormFields";
-import { emptyEducation, type Education } from "@/lib/data/education-data";
+import {
+  EDUCATION_ONGOING,
+  emptyEducation,
+  type Education,
+} from "@/lib/data/education-data";
 
 type AddEducationViewProps = {
+  initialData?: Education;
   onSubmit: (formData: Education) => void;
   onCancel: () => void;
 };
 
 export function AddEducationView({
+  initialData,
   onSubmit,
   onCancel,
 }: AddEducationViewProps) {
-  const { formData, handleFieldChange } =
-    useFormFields<Education>(emptyEducation);
+  const { formData, handleFieldChange } = useFormFields<Education>(
+    initialData ?? emptyEducation,
+  );
+
   const { notify } = useDialog();
+  const isEditing = Boolean(initialData);
 
   const handleSubmit = async () => {
-    // endYear "Present" bukan angka, jadi tidak ikut diperiksa
-    if (Number(formData.endYear) < Number(formData.startYear)) {
+    if (
+      formData.endYear !== EDUCATION_ONGOING &&
+      Number(formData.endYear) < Number(formData.startYear)
+    ) {
       await notify({
         tone: "warning",
         title: "Invalid year range",
@@ -33,6 +44,8 @@ export function AddEducationView({
   return (
     <EducationForm
       formData={formData}
+      heading={isEditing ? "Edit Education" : "Add New Education"}
+      submitLabel={isEditing ? "Save Changes" : "Save Education"}
       onFieldChange={handleFieldChange}
       onSubmit={handleSubmit}
       onCancel={onCancel}

@@ -7,7 +7,9 @@ export const emptyEducation = {
   gpa: "",
 };
 
-export type Education = typeof emptyEducation;
+export type Education = typeof emptyEducation & {
+  id?: number;
+};
 
 export const EDUCATION_ONGOING = "Present";
 
@@ -30,8 +32,6 @@ export const educationsData: Education[] = [
   },
 ];
 
-// ===== Pilihan pada form CMS (Add/Edit Education) =====
-
 export const educationLevelOptions = [
   "High School",
   "Diploma",
@@ -39,7 +39,6 @@ export const educationLevelOptions = [
   "Master",
 ];
 
-// Dari 6 tahun ke depan (untuk expected graduation) mundur 40 tahun
 const YEAR_OPTIONS_COUNT = 40;
 const latestYear = new Date().getFullYear() + 6;
 

@@ -145,3 +145,26 @@ func (h *EducationHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *EducationHandler) Reorder(w http.ResponseWriter, r *http.Request) {
+	var request struct {
+		IDs []int16 `json:"ids"`
+	}
+
+	if err := decodeJSON(r, &request); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+
+	if err := h.service.Reorder(r.Context(), request.IDs); err != nil {
+		if errors.Is(err, service.ErrInvalidEducation) {
+			writeJSONError(w, http.StatusBadRequest, "Invalid education order")
+			return
+		}
+
+		writeJSONError(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}

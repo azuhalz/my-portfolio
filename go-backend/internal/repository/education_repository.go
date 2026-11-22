@@ -175,3 +175,39 @@ func (r *EducationRepository) Delete(ctx context.Context, id int16) error {
 
 	return nil
 }
+
+func (r *EducationRepository) Reorder(
+	ctx context.Context,
+	ids []int16,
+) error {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to begin reorder transaction: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	query := `
+        UPDATE educations AS e
+        SET
+            sort_order = ordered.position - 1,
+            updated_at = NOW()
+        FROM unnest($1::smallint[]) WITH ORDINALITY
+            AS ordered(id, position)
+        WHERE e.id = ordered.id
+    `
+
+	commandTag, err := tx.Exec(ctx, query, ids)
+	if err != nil {
+		return fmt.Errorf("failed to reorder educations: %w", err)
+	}
+
+	if commandTag.RowsAffected() != int64(len(ids)) {
+		return fmt.Errorf("education count does not match submitted order")
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("failed to commit education order: %w", err)
+	}
+
+	return nil
+}

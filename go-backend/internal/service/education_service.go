@@ -18,6 +18,7 @@ type EducationRepository interface {
 	Create(ctx context.Context, request model.CreateEducationRequest) (model.Education, error)
 	Update(ctx context.Context, id int16, request model.UpdateEducationRequest) (model.Education, error)
 	Delete(ctx context.Context, id int16) error
+	Reorder(ctx context.Context, ids []int16) error
 }
 
 type EducationService struct {
@@ -150,6 +151,27 @@ func (s *EducationService) Delete(ctx context.Context, id int16) error {
 	}
 
 	return nil
+}
+
+func (s *EducationService) Reorder(
+	ctx context.Context,
+	ids []int16,
+) error {
+	if len(ids) == 0 {
+		return ErrInvalidEducation
+	}
+
+	seen := make(map[int16]bool, len(ids))
+
+	for _, id := range ids {
+		if id <= 0 || seen[id] {
+			return ErrInvalidEducation
+		}
+
+		seen[id] = true
+	}
+
+	return s.repository.Reorder(ctx, ids)
 }
 
 // Compile-time check that the repository package implements the interface.
