@@ -146,6 +146,7 @@ func main() {
 	mux.HandleFunc("GET /api/certifications", certificationHandler.GetAll)
 	mux.HandleFunc("GET /api/certifications/{id}", certificationHandler.GetByID)
 	mux.Handle("POST /api/certifications", protect(certificationHandler.Create))
+	mux.Handle("PUT /api/certifications/reorder", protect(certificationHandler.Reorder))
 	mux.Handle("PUT /api/certifications/{id}", protect(certificationHandler.Update))
 	mux.Handle("DELETE /api/certifications/{id}", protect(certificationHandler.Delete))
 

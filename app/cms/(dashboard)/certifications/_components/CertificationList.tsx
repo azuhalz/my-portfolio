@@ -23,7 +23,11 @@ export function CertificationList({
       addLabel="Add Certification"
       onAdd={onAdd}
       onReorder={onReorder}
-      getKey={(certification) => certification.credentialUrl}
+      getKey={(certification) =>
+        certification.id !== undefined
+          ? String(certification.id)
+          : certification.credentialUrl
+      }
       renderItem={(certification, order) => (
         <CertificationItem
           certification={certification}

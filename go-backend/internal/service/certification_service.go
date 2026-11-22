@@ -17,6 +17,7 @@ type CertificationRepository interface {
 	Create(ctx context.Context, request model.CreateCertificationRequest) (model.Certification, error)
 	Update(ctx context.Context, id int16, request model.UpdateCertificationRequest) (model.Certification, error)
 	Delete(ctx context.Context, id int16) error
+	Reorder(ctx context.Context, ids []int16) error
 }
 
 type CertificationService struct {
@@ -94,4 +95,22 @@ func (s *CertificationService) Delete(ctx context.Context, id int16) error {
 	}
 
 	return err
+}
+
+func (s *CertificationService) Reorder(ctx context.Context, ids []int16) error {
+	if len(ids) == 0 {
+		return ErrInvalidCertification
+	}
+
+	seen := make(map[int16]bool, len(ids))
+
+	for _, id := range ids {
+		if id <= 0 || seen[id] {
+			return ErrInvalidCertification
+		}
+
+		seen[id] = true
+	}
+
+	return s.repository.Reorder(ctx, ids)
 }

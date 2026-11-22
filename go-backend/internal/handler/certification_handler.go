@@ -47,6 +47,11 @@ func (h *CertificationHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		if errors.Is(err, service.ErrInvalidCertification) {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+
 		writeJSONError(w, http.StatusInternalServerError, "failed to get certification")
 		return
 	}
@@ -135,6 +140,29 @@ func (h *CertificationHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		}
 
 		writeJSONError(w, http.StatusInternalServerError, "failed to delete certification")
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *CertificationHandler) Reorder(w http.ResponseWriter, r *http.Request) {
+	var request struct {
+		IDs []int16 `json:"ids"`
+	}
+
+	if err := decodeJSON(r, &request); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	if err := h.service.Reorder(r.Context(), request.IDs); err != nil {
+		if errors.Is(err, service.ErrInvalidCertification) {
+			writeJSONError(w, http.StatusBadRequest, "invalid certification order")
+			return
+		}
+
+		writeJSONError(w, http.StatusInternalServerError, "internal server error")
 		return
 	}
 
