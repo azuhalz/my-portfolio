@@ -17,10 +17,10 @@ export function HeroProfileImage({
           src={imageUrl || initialHeroData.profileImageUrl}
           alt={imageName || "Profile Image"}
           fill
+          unoptimized
           className="object-cover relative z-10"
         />
       </div>
     </div>
   );
 }
-
