@@ -7,9 +7,9 @@ const NOTIFICATIONS_LIMIT = 4;
 export function useMessageNotifications(initialMessages: ContactMessage[]) {
   const [messages, setMessages] = useState<ContactMessage[]>(initialMessages);
 
-  const inboxMessages = messages.filter((message) => !message.isArchived);
-  const unreadCount = inboxMessages.filter((message) => !message.isRead).length;
-  const recentMessages = sortMessagesNewestFirst(inboxMessages).slice(
+  const unreadCount = messages.filter((message) => !message.isRead).length;
+
+  const recentMessages = sortMessagesNewestFirst(messages).slice(
     0,
     NOTIFICATIONS_LIMIT,
   );

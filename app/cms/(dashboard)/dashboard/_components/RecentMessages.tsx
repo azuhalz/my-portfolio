@@ -10,7 +10,6 @@ interface DashboardMessage {
   message: string;
   received_at: string;
   is_read: boolean;
-  is_archived: boolean;
 }
 
 interface RecentMessagesProps {
@@ -20,8 +19,7 @@ interface RecentMessagesProps {
 const RECENT_MESSAGES_LIMIT = 4;
 
 export function RecentMessages({ messages }: RecentMessagesProps) {
-  const recentMessages = messages
-    .filter((message) => !message.is_archived)
+  const recentMessages = [...messages]
     .sort(
       (a, b) =>
         new Date(b.received_at).getTime() - new Date(a.received_at).getTime(),

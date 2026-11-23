@@ -63,11 +63,7 @@ func (s *MessageService) Create(ctx context.Context, request model.CreateMessage
 }
 
 func (s *MessageService) UpdateStatus(ctx context.Context, id int16, request model.UpdateMessageStatusRequest) (model.Message, error) {
-	if id <= 0 {
-		return model.Message{}, ErrInvalidMessage
-	}
-
-	if request.IsRead == nil && request.IsArchived == nil {
+	if id <= 0 || request.IsRead == nil {
 		return model.Message{}, ErrInvalidMessage
 	}
 

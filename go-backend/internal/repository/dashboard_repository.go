@@ -72,10 +72,8 @@ func (r *DashboardRepository) GetStats(ctx context.Context) (*model.DashboardSta
 			email,
 			message,
 			received_at,
-			is_read,
-			is_archived
+			is_read
 		FROM messages
-		WHERE is_archived = FALSE
 		ORDER BY received_at DESC
 		LIMIT 4
 	`
@@ -96,7 +94,6 @@ func (r *DashboardRepository) GetStats(ctx context.Context) (*model.DashboardSta
 			&message.Message,
 			&message.ReceivedAt,
 			&message.IsRead,
-			&message.IsArchived,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan recent message: %w", err)

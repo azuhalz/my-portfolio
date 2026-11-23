@@ -13,8 +13,7 @@ type MessageStatsProps = {
 };
 
 function getMessageStats(messages: ContactMessage[]): DashboardMetric[] {
-  const inboxMessages = messages.filter((message) => !message.isArchived);
-  const unreadCount = inboxMessages.filter((message) => !message.isRead).length;
+  const unreadCount = messages.filter((message) => !message.isRead).length;
   const lastMessage = sortMessagesNewestFirst(messages)[0];
 
   return [
@@ -32,7 +31,7 @@ function getMessageStats(messages: ContactMessage[]): DashboardMetric[] {
     },
     {
       label: "Read",
-      value: String(inboxMessages.length - unreadCount),
+      value: String(messages.length - unreadCount),
       icon: CircleCheck,
       caption: "Messages read",
     },

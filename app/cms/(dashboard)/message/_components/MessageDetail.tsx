@@ -9,14 +9,12 @@ import { formatMessageDateTime } from "@/lib/utils/message";
 type MessageDetailProps = {
   message: ContactMessage | null;
   onToggleRead: (id: string) => void;
-  onArchive: (id: string) => void;
   onDelete: (id: string) => void;
 };
 
 export function MessageDetail({
   message,
   onToggleRead,
-  onArchive,
   onDelete,
 }: MessageDetailProps) {
   if (!message) {
@@ -32,6 +30,7 @@ export function MessageDetail({
     <Card className="flex flex-col gap-4 p-5 bg-card/40">
       <header className="flex items-center gap-3 border-b border-border pb-4">
         <Avatar name={message.name} size="lg" />
+
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-text-primary">
             {message.name}
@@ -40,9 +39,11 @@ export function MessageDetail({
             {message.email}
           </p>
         </div>
+
         <p className="text-xs text-text-secondary">
           {formatMessageDateTime(message.receivedAt)}
         </p>
+
         <Badge variant={message.isRead ? "outline" : "default"}>
           {message.isRead ? "Read" : "Unread"}
         </Badge>
@@ -55,7 +56,6 @@ export function MessageDetail({
       <MessageActions
         isRead={message.isRead}
         onToggleRead={() => onToggleRead(message.id)}
-        onArchive={() => onArchive(message.id)}
         onDelete={() => onDelete(message.id)}
       />
     </Card>

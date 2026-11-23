@@ -24,8 +24,7 @@ const messageColumns = `
 	email,
 	message,
 	received_at,
-	is_read,
-	is_archived
+	is_read
 `
 
 func scanMessage(row pgx.Row) (model.Message, error) {
@@ -38,7 +37,6 @@ func scanMessage(row pgx.Row) (model.Message, error) {
 		&message.Message,
 		&message.ReceivedAt,
 		&message.IsRead,
-		&message.IsArchived,
 	)
 
 	return message, err
@@ -107,17 +105,14 @@ func (r *MessageRepository) Create(ctx context.Context, request model.CreateMess
 func (r *MessageRepository) UpdateStatus(ctx context.Context, id int16, request model.UpdateMessageStatusRequest) (model.Message, error) {
 	query := `
 		UPDATE messages
-		SET
-			is_read = COALESCE($1, is_read),
-			is_archived = COALESCE($2, is_archived)
-		WHERE id = $3
+		SET is_read = $1
+		WHERE id = $2
 		RETURNING ` + messageColumns
 
 	return scanMessage(r.db.QueryRow(
 		ctx,
 		query,
 		request.IsRead,
-		request.IsArchived,
 		id,
 	))
 }

@@ -9,7 +9,6 @@ type Message struct {
 	Message    string    `json:"message"`
 	ReceivedAt time.Time `json:"received_at"`
 	IsRead     bool      `json:"is_read"`
-	IsArchived bool      `json:"is_archived"`
 }
 
 type CreateMessageRequest struct {
@@ -19,6 +18,5 @@ type CreateMessageRequest struct {
 }
 
 type UpdateMessageStatusRequest struct {
-	IsRead     *bool `json:"is_read"`
-	IsArchived *bool `json:"is_archived"`
+	IsRead *bool `json:"is_read"`
 }
