@@ -81,10 +81,6 @@ func (s *HeroService) Update(
 		return model.Hero{}, &ValidationError{Message: "contact_button is required"}
 	}
 
-	if request.ProfileImageURL == "" {
-		return model.Hero{}, &ValidationError{Message: "profile_image_url is required"}
-	}
-
 	if request.Email == "" {
 		return model.Hero{}, &ValidationError{Message: "email is required"}
 	}

@@ -254,6 +254,7 @@ func (r *HeroRepository) DeleteImage(ctx context.Context) error {
 	query := `
 		UPDATE hero
 		SET
+			profile_image_url = '',
 			profile_image_data = NULL,
 			profile_image_mime_type = NULL,
 			profile_image_file_name = NULL,

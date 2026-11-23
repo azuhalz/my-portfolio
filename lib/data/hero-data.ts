@@ -1,4 +1,12 @@
-// Tipe data untuk form dan konten Hero Section
+export type AboutIconName =
+  | "MapPin"
+  | "Phone"
+  | "Envelope"
+  | "Linkedin"
+  | "Github"
+  | "Briefcase";
+
+// Data Hero untuk website publik
 export type HeroFormData = {
   greetingText: string;
   displayName: string;
@@ -14,7 +22,6 @@ export type HeroFormData = {
   profileImageName: string;
 };
 
-// Data default (awal) untuk Hero Section
 export const initialHeroData: HeroFormData = {
   greetingText: "Hi, I'm",
   displayName: "Zhafran",
@@ -40,4 +47,31 @@ export const initialHeroData: HeroFormData = {
   ],
   profileImageUrl: "/profile4.png",
   profileImageName: "hero-profile.png",
+};
+
+// Data khusus Hero CMS yang mengikuti backend
+export type HeroCmsFormData = {
+  greeting: string;
+  name: string;
+  headline: string;
+  workButton: string;
+  contactButton: string;
+  email: string;
+  linkedinUrl: string;
+  githubUrl: string;
+  profileImageUrl: string;
+  profileImageName: string;
+};
+
+export const initialHeroCmsData: HeroCmsFormData = {
+  greeting: initialHeroData.greetingText,
+  name: initialHeroData.displayName,
+  headline: initialHeroData.headline,
+  workButton: initialHeroData.workButton,
+  contactButton: initialHeroData.contactButton,
+  email: "ahmadzuhalzhafran@gmail.com",
+  linkedinUrl: "https://linkedin.com/in/azuhalz",
+  githubUrl: "https://github.com/azuhalz",
+  profileImageUrl: initialHeroData.profileImageUrl,
+  profileImageName: initialHeroData.profileImageName,
 };
