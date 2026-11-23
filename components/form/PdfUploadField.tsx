@@ -1,13 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileText, Upload, Trash2 } from "lucide-react";
+import { FileText, Upload, Trash2, Download } from "lucide-react";
 
 type PdfUploadFieldProps = {
   file: File | null;
   onChange: (file: File | null) => void;
   label?: string;
   maxSizeMB?: number;
+  existingFileName?: string | null;
+  existingFileUrl?: string;
+  disabled?: boolean;
 };
 
 export function PdfUploadField({
@@ -15,6 +18,9 @@ export function PdfUploadField({
   onChange,
   label = "CV (PDF)",
   maxSizeMB = 10,
+  existingFileName = null,
+  existingFileUrl = "",
+  disabled = false,
 }: PdfUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
@@ -68,14 +74,28 @@ export function PdfUploadField({
 
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-text-primary">
-            {file ? file.name : "No CV selected"}
+            {file ? file.name : existingFileName || "No CV selected"}
           </p>
 
           <p className="text-xs text-text-secondary">
             {file
               ? formatFileSize(file.size)
-              : `PDF format, maximum ${maxSizeMB}MB`}
+              : existingFileName
+                ? "Current CV saved"
+                : `PDF format, maximum ${maxSizeMB}MB`}
           </p>
+
+          {existingFileName && existingFileUrl && (
+            <a
+              href={existingFileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            >
+              <Download size={13} />
+              Download current CV
+            </a>
+          )}
 
           <div className="mt-3 flex flex-wrap gap-2">
             <input
@@ -83,6 +103,7 @@ export function PdfUploadField({
               type="file"
               accept="application/pdf,.pdf"
               onChange={handleFileChange}
+              disabled={disabled}
               className="hidden"
               aria-label="Upload CV PDF"
             />
@@ -90,7 +111,8 @@ export function PdfUploadField({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-primary/60 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+              disabled={disabled}
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-primary/60 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Upload size={14} />
               <span>{file ? "Change PDF" : "Upload PDF"}</span>
@@ -100,10 +122,11 @@ export function PdfUploadField({
               <button
                 type="button"
                 onClick={handleRemove}
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-500/40 px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10"
+                disabled={disabled}
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-500/40 px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Trash2 size={14} />
-                <span>Remove</span>
+                <span>Remove selection</span>
               </button>
             )}
           </div>

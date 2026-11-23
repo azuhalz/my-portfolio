@@ -7,6 +7,7 @@ type SocialLinksFieldProps = {
   socials: SocialLink[];
   onChange: (index: number, newUrl: string) => void;
   variant?: "plain" | "boxed";
+  disabled?: boolean;
 };
 
 const SOCIAL_ICONS: Record<SocialIconType, ReactNode> = {
@@ -16,13 +17,11 @@ const SOCIAL_ICONS: Record<SocialIconType, ReactNode> = {
 };
 
 const VARIANT_STYLES = {
-  // Ikon polos di kiri, ikon buka link di dalam input (dipakai Hero)
   plain: {
     icon: "flex h-9 w-9 shrink-0 items-center justify-center text-text-primary",
     input: "py-2 pl-3.5 pr-10",
     link: "absolute right-3 top-1/2 -translate-y-1/2",
   },
-  // Ikon dalam kotak di kiri, tombol buka link menempel di kanan input (dipakai Contact)
   boxed: {
     icon: "flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-text-primary",
     input: "py-2.5 pl-3.5 pr-14",
@@ -34,6 +33,7 @@ export function SocialLinksField({
   socials,
   onChange,
   variant = "plain",
+  disabled = false,
 }: SocialLinksFieldProps) {
   const styles = VARIANT_STYLES[variant];
 
@@ -57,7 +57,8 @@ export function SocialLinksField({
                 onChange={(e) => onChange(index, e.target.value)}
                 placeholder={`URL untuk ${social.name}`}
                 aria-label={`URL untuk ${social.name}`}
-                className={`w-full rounded-lg border border-border bg-card text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-primary focus:outline-none transition-colors ${styles.input}`}
+                disabled={disabled}
+                className={`w-full rounded-lg border border-border bg-card text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-primary focus:outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${styles.input}`}
               />
 
               {social.url ? (
