@@ -1,15 +1,55 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BriefcaseBusiness } from "lucide-react";
 import { Card } from "../ui/Card";
 import { useInView } from "@/hooks/useInView";
-
-import { experiencesData as experiences } from "@/lib/data/experience-data";
+import { experiencesData, type Experience } from "@/lib/data/experience-data";
 import { formatExperiencePeriod } from "@/lib/utils/format-experience-period";
+import { apiRequest } from "@/lib/api";
+
+type ExperienceApiResponse = {
+  id: number;
+  title: string;
+  organization: string;
+  start_date: string;
+  end_date: string | null;
+  points: string[];
+};
+
+function mapExperienceResponse(data: ExperienceApiResponse): Experience {
+  return {
+    id: data.id,
+    title: data.title,
+    organization: data.organization,
+    startDate: data.start_date.slice(0, 7),
+    endDate: data.end_date?.slice(0, 7) ?? "",
+    points: data.points ?? [],
+  };
+}
 
 export default function Experience() {
   const { ref, isVisible } = useInView();
+  const [experiences, setExperiences] = useState<Experience[]>(experiencesData);
+
+  useEffect(() => {
+    let isActive = true;
+
+    apiRequest<ExperienceApiResponse[]>("/api/experiences?type=work")
+      .then((data) => {
+        if (!isActive) return;
+
+        setExperiences(data.map(mapExperienceResponse));
+      })
+      .catch((error) => {
+        console.error("Failed to load work experiences:", error);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   return (
     <section
@@ -31,7 +71,7 @@ export default function Experience() {
           <div className="space-y-3 pl-10">
             {experiences.map((exp) => (
               <div
-                key={`${exp.organization}-${exp.startDate}`}
+                key={exp.id ?? `${exp.organization}-${exp.startDate}`}
                 className="relative"
               >
                 <div className="absolute -left-7 top-1.5 w-4 h-4 rounded-full bg-primary border-2 border-background" />
