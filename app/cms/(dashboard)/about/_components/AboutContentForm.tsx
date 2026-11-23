@@ -13,9 +13,9 @@ type AboutContentFormProps = {
   formData: AboutFormData;
   onFieldChange: (field: keyof AboutFormData, value: string) => void;
   onSave: () => void;
+  disabled?: boolean;
 };
 
-// Konfigurasi field berikon agar render modular & clean code
 type AboutIconFieldConfig = {
   key: keyof Pick<
     AboutFormData,
@@ -76,11 +76,11 @@ export function AboutContentForm({
   formData,
   onFieldChange,
   onSave,
+  disabled = false,
 }: AboutContentFormProps) {
   return (
     <Card className="flex flex-col gap-6 p-6 md:p-8 bg-card/60">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
-        {/* Kolom Kiri: Bio / Description */}
         <div className="flex flex-col gap-4">
           <TextAreaField
             label="About Paragraph"
@@ -88,10 +88,11 @@ export function AboutContentForm({
             onChange={(val) => onFieldChange("description", val)}
             placeholder="Deskripsi profil..."
             rows={10}
+            disabled={disabled}
+            required
           />
         </div>
 
-        {/* Kolom Kanan: Contact Details & Info */}
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3.5">
             {ABOUT_ICON_FIELDS.map((field) => (
@@ -103,6 +104,8 @@ export function AboutContentForm({
                 onChange={(val) => onFieldChange(field.key, val)}
                 placeholder={field.placeholder}
                 type={field.type}
+                disabled={disabled}
+                required
               />
             ))}
           </div>
@@ -110,7 +113,11 @@ export function AboutContentForm({
       </div>
 
       <div className="pt-4 border-t border-border/60 flex justify-end">
-        <SaveChangesButton onClick={onSave} className="w-full sm:w-auto" />
+        <SaveChangesButton
+          onClick={onSave}
+          disabled={disabled}
+          className="w-full sm:w-auto"
+        />
       </div>
     </Card>
   );
