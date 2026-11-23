@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
-import { contactInfo, type SocialIconType } from "@/lib/data/contact-data";
+import {
+  type ContactContent,
+  type SocialIconType,
+} from "@/lib/data/contact-data";
 import { getSocialDisplayValue } from "@/lib/utils/social-link";
 
-// Fungsi untuk memilih ikon sesuai tipe social media
+type ContactInfoProps = {
+  contact: ContactContent;
+};
+
 function renderSocialIcon(type: SocialIconType) {
   switch (type) {
     case "email":
@@ -15,22 +21,22 @@ function renderSocialIcon(type: SocialIconType) {
   }
 }
 
-// Komponen yang menampilkan deskripsi kontak dan daftar link social media
-export function ContactInfo() {
+export function ContactInfo({ contact }: ContactInfoProps) {
   return (
     <div>
-      {/* Deskripsi singkat */}
       <p className="text-text-secondary leading-relaxed mb-6">
-        {contactInfo.description}
+        {contact.description}
       </p>
 
-      {/* Daftar link social media */}
       <div className="flex flex-col gap-3">
-        {contactInfo.socials.map((social) => (
+        {contact.socials.map((social) => (
           <Link
             key={social.name}
             href={social.url}
             target={social.iconType !== "email" ? "_blank" : undefined}
+            rel={
+              social.iconType !== "email" ? "noopener noreferrer" : undefined
+            }
             className="text-text-secondary hover:text-primary transition-colors"
           >
             <div className="flex gap-2 items-center">

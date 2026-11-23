@@ -145,7 +145,7 @@ func (h *ContactHandler) GetCV(w http.ResponseWriter, r *http.Request) {
 	}
 
 	fileName := filepath.Base(cv.FileName)
-	disposition := mime.FormatMediaType("attachment", map[string]string{
+	disposition := mime.FormatMediaType("inline", map[string]string{
 		"filename": fileName,
 	})
 

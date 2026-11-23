@@ -13,6 +13,7 @@ type NavbarMobileMenuProps = {
     link: NavLink,
     isMobile: boolean,
   ) => void;
+  cvUrl: string;
 };
 
 export function NavbarMobileMenu({
@@ -20,6 +21,7 @@ export function NavbarMobileMenu({
   pathname,
   activeMenu,
   onLinkClick,
+  cvUrl,
 }: NavbarMobileMenuProps) {
   if (!isOpen) return null;
 
@@ -32,19 +34,20 @@ export function NavbarMobileMenu({
         onLinkClick={onLinkClick}
       />
 
-      {/* Tombol Download CV di mobile menu */}
-      <div className="mt-2">
-        <Button
-          href="/CV_AhmadZuhalZhafran.pdf"
-          variant="outline"
-          target="_blank"
-          rel="noreferrer"
-          className="w-full"
-        >
-          <span>Download CV</span>
-          <Download className="h-5 w-5" />
-        </Button>
-      </div>
+      {cvUrl && (
+        <div className="mt-2">
+          <Button
+            href={cvUrl}
+            variant="outline"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full"
+          >
+            <span>Download CV</span>
+            <Download className="h-5 w-5" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
