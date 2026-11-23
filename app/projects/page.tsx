@@ -8,9 +8,72 @@ import { useInView } from "@/hooks/useInView";
 import { ProjectListItem } from "./_components/ProjectListItem";
 import { Pagination } from "@/components/ui/Pagination";
 import { usePagination } from "@/hooks/usePagination";
+import { apiRequest } from "@/lib/api";
 
 const categories = ["All", "Web", "Mobile"];
 const PROJECTS_PER_PAGE = 3;
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
+
+type ProjectWithCreatedAt = Project & {
+  createdAt: string;
+};
+
+type ProjectApiResponse = {
+  slug: string;
+  title: string;
+  type: string;
+  role: string | null;
+  timeline: string;
+  overview: string;
+  tech_stack: string[];
+  learnings: unknown;
+  images: {
+    image_url: string;
+  }[];
+  live_demo_url: string | null;
+  github_url: string | null;
+  created_at: string;
+};
+
+function getImageUrl(imageUrl: string): string {
+  if (imageUrl.startsWith("http")) {
+    return imageUrl;
+  }
+
+  return `${API_BASE_URL}${imageUrl}`;
+}
+
+function mapProjectResponse(data: ProjectApiResponse): ProjectWithCreatedAt {
+  const staticProject = projectsData.find(
+    (project) => project.slug === data.slug,
+  );
+
+  const images =
+    data.images?.length > 0
+      ? data.images.map((image) => getImageUrl(image.image_url))
+      : (staticProject?.image ?? ["/images/project-placeholder.png"]);
+
+  const learnings = Array.isArray(data.learnings)
+    ? data.learnings.filter(
+        (learning): learning is string => typeof learning === "string",
+      )
+    : [];
+
+  return {
+    slug: data.slug,
+    title: data.title,
+    type: data.type,
+    role: data.role ?? "",
+    timeline: data.timeline,
+    overview: data.overview,
+    techStack: data.tech_stack ?? [],
+    learnings,
+    image: images,
+    liveDemoLink: data.live_demo_url ?? "",
+    githubLink: data.github_url ?? "",
+    createdAt: data.created_at,
+  };
+}
 
 function AnimatedProjectListItem({
   project,
@@ -37,10 +100,35 @@ function AnimatedProjectListItem({
 }
 
 export default function AllProjectsPage() {
+  const [allProjects, setAllProjects] = useState<ProjectWithCreatedAt[]>(
+    projectsData.map((project) => ({
+      ...project,
+      createdAt: "",
+    })),
+  );
+
   const [activeCategory, setActiveCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ProjectSort>("newest");
   const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+
+    apiRequest<ProjectApiResponse[]>("/api/projects")
+      .then((data) => {
+        if (!isActive) return;
+
+        setAllProjects(data.map(mapProjectResponse));
+      })
+      .catch((error) => {
+        console.error("Failed to load projects:", error);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsMounted(true), 0);
@@ -50,12 +138,13 @@ export default function AllProjectsPage() {
   const projects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
-    return projectsData
+    return allProjects
       .filter((project) => {
         const matchesCategory =
           activeCategory === "All" ||
           (activeCategory === "Web" && project.type === "Web App") ||
           (activeCategory === "Mobile" && project.type === "Mobile App");
+
         const searchableProject = [
           project.title,
           project.overview,
@@ -68,12 +157,18 @@ export default function AllProjectsPage() {
         return matchesCategory && searchableProject.includes(normalizedQuery);
       })
       .sort((first, second) => {
-        if (sort === "title") return first.title.localeCompare(second.title);
+        if (sort === "title") {
+          return first.title.localeCompare(second.title);
+        }
 
-        const yearDifference = Number(second.timeline) - Number(first.timeline);
-        return sort === "newest" ? yearDifference : -yearDifference;
+        const firstDate = Date.parse(first.createdAt) || 0;
+        const secondDate = Date.parse(second.createdAt) || 0;
+
+        return sort === "newest"
+          ? secondDate - firstDate
+          : firstDate - secondDate;
       });
-  }, [activeCategory, query, sort]);
+  }, [allProjects, activeCategory, query, sort]);
 
   const {
     pagedItems: pagedProjects,
@@ -81,9 +176,9 @@ export default function AllProjectsPage() {
     totalPages,
     setPage,
   } = usePagination(projects, PROJECTS_PER_PAGE);
+
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Setiap filter/pencarian/urutan berubah, kembali ke halaman pertama
   const handleCategoryChange = (category: string) => {
     setActiveCategory(category);
     setPage(1);
@@ -101,7 +196,10 @@ export default function AllProjectsPage() {
 
   const handlePageChange = (page: number) => {
     setPage(page);
-    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    listRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   };
 
   return (
@@ -131,6 +229,7 @@ export default function AllProjectsPage() {
           sort={sort}
           onSortChange={handleSortChange}
         />
+
         <ProjectFilter
           categories={categories}
           activeCategory={activeCategory}

@@ -14,8 +14,15 @@ export function ProjectImageCarousel({
   images,
   title,
 }: ProjectImageCarouselProps) {
-  const { currentIndex, isFirst, isLast, next, previous, goTo, getPositionClassName } =
-    useImageCarousel(images.length);
+  const {
+    currentIndex,
+    isFirst,
+    isLast,
+    next,
+    previous,
+    goTo,
+    getPositionClassName,
+  } = useImageCarousel(images.length);
 
   return (
     <Card className="p-2 mb-10 bg-card/30">
@@ -32,12 +39,12 @@ export function ProjectImageCarousel({
               alt={`${title} - Image ${index + 1}`}
               fill
               className="object-cover"
-              priority
+              priority={index === 0}
+              unoptimized
             />
           </div>
         ))}
 
-        {/* Tombol Navigasi Kiri */}
         {images.length > 1 && (
           <button
             onClick={previous}
@@ -52,7 +59,6 @@ export function ProjectImageCarousel({
           </button>
         )}
 
-        {/* Tombol Navigasi Kanan */}
         {images.length > 1 && (
           <button
             onClick={next}
@@ -67,7 +73,6 @@ export function ProjectImageCarousel({
           </button>
         )}
 
-        {/* Pagination Dots */}
         {images.length > 1 && (
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
             {images.map((_, index) => (
