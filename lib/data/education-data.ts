@@ -13,25 +13,6 @@ export type Education = typeof emptyEducation & {
 
 export const EDUCATION_ONGOING = "Present";
 
-export const educationsData: Education[] = [
-  {
-    institution: "University of Brawijaya",
-    level: "Bachelor",
-    fieldOfStudy: "Computer Science",
-    startYear: "2020",
-    endYear: "2024",
-    gpa: "3.60 / 4.00 (Cum Laude)",
-  },
-  {
-    institution: "SMA Negeri 4 Malang",
-    level: "High School",
-    fieldOfStudy: "Natural Science",
-    startYear: "2017",
-    endYear: "2020",
-    gpa: "",
-  },
-];
-
 export const educationLevelOptions = [
   "High School",
   "Diploma",
