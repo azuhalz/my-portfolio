@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect, useRef } from "react";
 import { ProjectFilter } from "./_components/ProjectFilter";
 import { ProjectSearch, type ProjectSort } from "./_components/ProjectSearch";
-import { projectsData, type Project } from "@/lib/data/projects-data";
+import { type Project } from "@/lib/data/projects-data";
 import { useInView } from "@/hooks/useInView";
 import { ProjectListItem } from "./_components/ProjectListItem";
 import { Pagination } from "@/components/ui/Pagination";
@@ -44,14 +44,10 @@ function getImageUrl(imageUrl: string): string {
 }
 
 function mapProjectResponse(data: ProjectApiResponse): ProjectWithCreatedAt {
-  const staticProject = projectsData.find(
-    (project) => project.slug === data.slug,
-  );
-
   const images =
     data.images?.length > 0
       ? data.images.map((image) => getImageUrl(image.image_url))
-      : (staticProject?.image ?? ["/images/project-placeholder.png"]);
+      : ["/images/project-placeholder.png"];
 
   const learnings = Array.isArray(data.learnings)
     ? data.learnings.filter(
@@ -100,13 +96,7 @@ function AnimatedProjectListItem({
 }
 
 export default function AllProjectsPage() {
-  const [allProjects, setAllProjects] = useState<ProjectWithCreatedAt[]>(
-    projectsData.map((project) => ({
-      ...project,
-      createdAt: "",
-    })),
-  );
-
+  const [allProjects, setAllProjects] = useState<ProjectWithCreatedAt[]>([]);
   const [activeCategory, setActiveCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ProjectSort>("newest");
@@ -117,9 +107,9 @@ export default function AllProjectsPage() {
 
     apiRequest<ProjectApiResponse[]>("/api/projects")
       .then((data) => {
-        if (!isActive) return;
-
-        setAllProjects(data.map(mapProjectResponse));
+        if (isActive) {
+          setAllProjects(data.map(mapProjectResponse));
+        }
       })
       .catch((error) => {
         console.error("Failed to load projects:", error);

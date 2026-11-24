@@ -5,7 +5,7 @@ import { CmsPageContainer } from "@/app/cms/(dashboard)/_components/CmsPageConta
 import { ContactContentForm } from "./ContactContentForm";
 import { useDialog } from "@/hooks/useDialog";
 import { apiRequest } from "@/lib/api";
-import { contactInfo, type ContactContent } from "@/lib/data/contact-data";
+import { contactSocials, type ContactContent } from "@/lib/data/contact-data";
 import { updateItemAt } from "@/lib/utils/array";
 
 type ContactApiResponse = {
@@ -24,7 +24,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 function mapContactResponse(contact: ContactApiResponse): ContactContent {
   return {
     description: contact.description,
-    socials: contactInfo.socials.map((social) => {
+    socials: contactSocials.map((social) => {
       switch (social.iconType) {
         case "email":
           return {
@@ -45,9 +45,6 @@ function mapContactResponse(contact: ContactApiResponse): ContactContent {
             ...social,
             url: contact.github_url,
           };
-
-        default:
-          return social;
       }
     }),
   };
@@ -60,7 +57,10 @@ function getEmailValue(url: string) {
 export function ContactCmsPage() {
   const { confirmSave, notifySaved, notify } = useDialog();
 
-  const [formData, setFormData] = useState<ContactContent>(contactInfo);
+  const [formData, setFormData] = useState<ContactContent>({
+    description: "",
+    socials: contactSocials,
+  });
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [currentCvFileName, setCurrentCvFileName] = useState<string | null>(
     null,

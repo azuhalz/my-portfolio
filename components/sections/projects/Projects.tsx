@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { projectsData } from "@/lib/data/projects-data";
 import { FolderKanban } from "lucide-react";
 import { Card } from "../../ui/Card";
 import {
@@ -14,10 +13,8 @@ import { useInView } from "@/hooks/useInView";
 import { apiRequest } from "@/lib/api";
 
 type ProjectApiResponse = {
-  id: number;
   slug: string;
   title: string;
-  type: string;
   overview: string;
   tech_stack: string[];
   images: {
@@ -28,45 +25,43 @@ type ProjectApiResponse = {
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 
 function mapProjectResponse(project: ProjectApiResponse): ProjectCardData {
-  const fallbackImage = projectsData.find((item) => item.slug === project.slug)
-    ?.image[0];
-
-  const imageUrl = project.images[0]?.image_url;
+  const imageUrl = project.images?.[0]?.image_url;
 
   return {
     slug: project.slug,
     title: project.title,
     overview: project.overview,
     techStack: project.tech_stack ?? [],
-    image: imageUrl
-      ? [imageUrl.startsWith("http") ? imageUrl : `${API_BASE_URL}${imageUrl}`]
-      : [fallbackImage ?? "/images/project-placeholder.png"],
+    image: [
+      imageUrl
+        ? imageUrl.startsWith("http")
+          ? imageUrl
+          : `${API_BASE_URL}${imageUrl}`
+        : "/images/project-placeholder.png",
+    ],
   };
 }
 
-const initialProjects: ProjectCardData[] = projectsData
-  .slice(0, 4)
-  .map((project) => ({
-    slug: project.slug,
-    title: project.title,
-    overview: project.overview,
-    techStack: project.techStack,
-    image: project.image,
-  }));
-
 export default function Projects() {
-  const [projects, setProjects] = useState<ProjectCardData[]>(initialProjects);
-
+  const [projects, setProjects] = useState<ProjectCardData[]>([]);
   const { ref, isVisible } = useInView();
 
   useEffect(() => {
+    let isActive = true;
+
     apiRequest<ProjectApiResponse[]>("/api/projects")
       .then((response) => {
-        setProjects(response.slice(0, 4).map(mapProjectResponse));
+        if (isActive) {
+          setProjects(response.slice(0, 4).map(mapProjectResponse));
+        }
       })
       .catch((error) => {
         console.error("Failed to load projects:", error);
       });
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   return (

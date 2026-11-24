@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useInView } from "@/hooks/useInView";
-import { initialHeroData, type HeroFormData } from "@/lib/data/hero-data";
+import type { HeroFormData } from "@/lib/data/hero-data";
 import { apiRequest } from "@/lib/api";
 import { HeroContent } from "./HeroContent";
 import { HeroSocialLinks } from "./HeroSocialLinks";
@@ -22,14 +22,10 @@ type HeroApiResponse = {
   github_url: string;
 };
 
-type HeroProps = {
-  data?: HeroFormData;
-};
-
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 
 function getImageUrl(url: string) {
-  if (!url) return initialHeroData.profileImageUrl;
+  if (!url) return "";
 
   if (/^(https?:|blob:|data:)/.test(url)) {
     return url;
@@ -43,51 +39,48 @@ function getImageUrl(url: string) {
 }
 
 function mapHeroResponse(hero: HeroApiResponse): HeroFormData {
+  const socials: HeroFormData["socials"] = [
+    {
+      name: "GitHub",
+      iconType: "github",
+      url: hero.github_url,
+    },
+    {
+      name: "LinkedIn",
+      iconType: "linkedin",
+      url: hero.linkedin_url,
+    },
+    {
+      name: "Email",
+      iconType: "email",
+      url: `mailto:${hero.email}`,
+    },
+  ];
+
   return {
     greetingText: hero.greeting,
     displayName: hero.name,
     headline: hero.headline,
     workButton: hero.work_button,
     contactButton: hero.contact_button,
-    socials: [
-      {
-        name: "GitHub",
-        iconType: "github",
-        url: hero.github_url,
-      },
-      {
-        name: "LinkedIn",
-        iconType: "linkedin",
-        url: hero.linkedin_url,
-      },
-      {
-        name: "Email",
-        iconType: "email",
-        url: `mailto:${hero.email}`,
-      },
-    ],
+    socials,
     profileImageUrl: getImageUrl(hero.profile_image_url),
     profileImageName: "Hero profile image",
   };
 }
 
-export default function Hero({ data }: HeroProps) {
+export default function Hero() {
   const { ref, isVisible } = useInView();
-
-  const [heroData, setHeroData] = useState<HeroFormData>(
-    data ?? initialHeroData,
-  );
+  const [heroData, setHeroData] = useState<HeroFormData | null>(null);
 
   useEffect(() => {
-    if (data) return;
-
     let isActive = true;
 
     apiRequest<HeroApiResponse>("/api/hero")
       .then((response) => {
-        if (!isActive) return;
-
-        setHeroData(mapHeroResponse(response));
+        if (isActive) {
+          setHeroData(mapHeroResponse(response));
+        }
       })
       .catch((error: unknown) => {
         console.error("Failed to load Hero data:", error);
@@ -96,9 +89,7 @@ export default function Hero({ data }: HeroProps) {
     return () => {
       isActive = false;
     };
-  }, [data]);
-
-  const displayData = data ?? heroData;
+  }, []);
 
   return (
     <section
@@ -110,17 +101,19 @@ export default function Hero({ data }: HeroProps) {
     >
       <HeroBackdrop />
 
-      <div className="relative z-10 mx-auto w-full flex flex-col-reverse gap-10 md:grid md:grid-cols-2 md:gap-12">
-        <div className="flex flex-col justify-center text-center md:text-left">
-          <HeroContent data={displayData} />
-          <HeroSocialLinks socials={displayData.socials} />
-        </div>
+      {heroData && (
+        <div className="relative z-10 mx-auto w-full flex flex-col-reverse gap-10 md:grid md:grid-cols-2 md:gap-12">
+          <div className="flex flex-col justify-center text-center md:text-left">
+            <HeroContent data={heroData} />
+            <HeroSocialLinks socials={heroData.socials} />
+          </div>
 
-        <HeroProfileImage
-          imageUrl={displayData.profileImageUrl}
-          imageName={displayData.profileImageName}
-        />
-      </div>
+          <HeroProfileImage
+            imageUrl={heroData.profileImageUrl}
+            imageName={heroData.profileImageName}
+          />
+        </div>
+      )}
     </section>
   );
 }

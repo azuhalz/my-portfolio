@@ -6,11 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { InfoCard } from "../ui/InfoCard";
 import { MapPin, Phone, UserRound } from "lucide-react";
 import { FaEnvelope, FaGithub, FaLinkedin, FaBriefcase } from "react-icons/fa";
-import {
-  aboutData,
-  type AboutIconName,
-  type AboutInfo,
-} from "@/lib/data/about-data";
+import type { AboutIconName, AboutInfo } from "@/lib/data/about-data";
 import type { ReactNode } from "react";
 import { useInView } from "@/hooks/useInView";
 import { apiRequest } from "@/lib/api";
@@ -40,31 +36,11 @@ function mapAboutResponse(data: AboutApiResponse): AboutInfo {
   return {
     description: data.description,
     details: [
-      {
-        title: "Location",
-        value: data.location,
-        iconName: "MapPin",
-      },
-      {
-        title: "Phone",
-        value: data.phone,
-        iconName: "Phone",
-      },
-      {
-        title: "Email",
-        value: data.email,
-        iconName: "Envelope",
-      },
-      {
-        title: "LinkedIn",
-        value: data.linkedin_url,
-        iconName: "Linkedin",
-      },
-      {
-        title: "GitHub",
-        value: data.github_url,
-        iconName: "Github",
-      },
+      { title: "Location", value: data.location, iconName: "MapPin" },
+      { title: "Phone", value: data.phone, iconName: "Phone" },
+      { title: "Email", value: data.email, iconName: "Envelope" },
+      { title: "LinkedIn", value: data.linkedin_url, iconName: "Linkedin" },
+      { title: "GitHub", value: data.github_url, iconName: "Github" },
       {
         title: "Available",
         value: data.availability_status,
@@ -76,16 +52,24 @@ function mapAboutResponse(data: AboutApiResponse): AboutInfo {
 
 export default function AboutMe() {
   const { ref, isVisible } = useInView();
-  const [data, setData] = useState<AboutInfo>(aboutData);
+  const [data, setData] = useState<AboutInfo | null>(null);
 
   useEffect(() => {
+    let isActive = true;
+
     apiRequest<AboutApiResponse>("/api/about")
       .then((response) => {
-        setData(mapAboutResponse(response));
+        if (isActive) {
+          setData(mapAboutResponse(response));
+        }
       })
       .catch((error) => {
         console.error("Failed to load About data:", error);
       });
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   return (
@@ -99,22 +83,24 @@ export default function AboutMe() {
       <Card className="p-6">
         <SectionHeading title="About Me" icon={<UserRound size={24} />} />
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 pt-2">
-          <p className="text-justify text-text-secondary col-span-1 md:col-span-5">
-            {data.description}
-          </p>
+        {data && (
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 pt-2">
+            <p className="text-justify text-text-secondary col-span-1 md:col-span-5">
+              {data.description}
+            </p>
 
-          <div className="hidden md:grid md:col-span-7 md:grid-cols-2 gap-2">
-            {data.details.map((item) => (
-              <InfoCard
-                key={item.title}
-                icon={iconMap[item.iconName]}
-                title={item.title}
-                value={item.value}
-              />
-            ))}
+            <div className="hidden md:grid md:col-span-7 md:grid-cols-2 gap-2">
+              {data.details.map((item) => (
+                <InfoCard
+                  key={item.title}
+                  icon={iconMap[item.iconName]}
+                  title={item.title}
+                  value={item.value}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </Card>
     </section>
   );

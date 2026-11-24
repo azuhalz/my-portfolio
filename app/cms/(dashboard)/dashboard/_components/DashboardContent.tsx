@@ -20,7 +20,6 @@ interface DashboardMessage {
   message: string;
   received_at: string;
   is_read: boolean;
-  is_archived: boolean;
 }
 
 interface DashboardResponse {
@@ -40,14 +39,13 @@ export function DashboardContent() {
     async function fetchDashboard() {
       try {
         const result = await apiRequest<DashboardResponse>("/api/dashboard");
-
         setData(result);
       } catch (err) {
-        if (err instanceof ApiError) {
-          setError(err.message);
-        } else {
-          setError("Unable to load dashboard data");
-        }
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : "Unable to load dashboard data",
+        );
       } finally {
         setLoading(false);
       }

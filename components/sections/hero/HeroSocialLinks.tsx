@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
-import { initialHeroData } from "@/lib/data/hero-data";
 import type { HeroFormData } from "@/lib/data/hero-data";
 
 const iconMap: Record<
@@ -13,12 +12,10 @@ const iconMap: Record<
 };
 
 type HeroSocialLinksProps = {
-  socials?: HeroFormData["socials"];
+  socials: HeroFormData["socials"];
 };
 
-export function HeroSocialLinks({
-  socials = initialHeroData.socials,
-}: HeroSocialLinksProps) {
+export function HeroSocialLinks({ socials }: HeroSocialLinksProps) {
   return (
     <div className="flex gap-8 mt-6 justify-center md:justify-start">
       {socials.map((social) => (

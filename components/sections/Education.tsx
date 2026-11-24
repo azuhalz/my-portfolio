@@ -6,11 +6,7 @@ import { GraduationCap } from "lucide-react";
 import { Card } from "../ui/Card";
 import { useInView } from "@/hooks/useInView";
 
-import {
-  educationsData,
-  type Education,
-  EDUCATION_ONGOING,
-} from "@/lib/data/education-data";
+import { type Education, EDUCATION_ONGOING } from "@/lib/data/education-data";
 
 import {
   formatEducationDegree,
@@ -46,7 +42,7 @@ function mapEducationResponse(data: EducationApiResponse): Education {
 export default function Education() {
   const { ref, isVisible } = useInView();
 
-  const [educations, setEducations] = useState<Education[]>(educationsData);
+  const [educations, setEducations] = useState<Education[]>([]);
 
   useEffect(() => {
     let isActive = true;

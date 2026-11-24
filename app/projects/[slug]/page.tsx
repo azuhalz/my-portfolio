@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { projectsData, type Project } from "@/lib/data/projects-data";
+import { type Project } from "@/lib/data/projects-data";
 import { ProjectDetail } from "./_components/ProjectDetail";
 import { apiRequest, ApiError } from "@/lib/api";
 
@@ -36,14 +36,10 @@ function getImageUrl(imageUrl: string): string {
 }
 
 function mapProjectResponse(data: ProjectApiResponse): Project {
-  const staticProject = projectsData.find(
-    (project) => project.slug === data.slug,
-  );
-
   const images =
     data.images?.length > 0
       ? data.images.map((image) => getImageUrl(image.image_url))
-      : (staticProject?.image ?? ["/images/project-placeholder.png"]);
+      : ["/images/project-placeholder.png"];
 
   const learnings = Array.isArray(data.learnings)
     ? data.learnings.filter(
@@ -69,27 +65,22 @@ function mapProjectResponse(data: ProjectApiResponse): Project {
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
 
-  let project: Project | null = null;
+  let projectData: ProjectApiResponse;
 
   try {
-    const data = await apiRequest<ProjectApiResponse>(
+    projectData = await apiRequest<ProjectApiResponse>(
       `/api/projects/${encodeURIComponent(slug)}`,
     );
-
-    project = mapProjectResponse(data);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       notFound();
     }
 
     console.error("Failed to load project detail:", error);
-
-    project = projectsData.find((item) => item.slug === slug) ?? null;
-  }
-
-  if (!project) {
     notFound();
   }
+
+  const project = mapProjectResponse(projectData);
 
   return <ProjectDetail project={project} />;
 }

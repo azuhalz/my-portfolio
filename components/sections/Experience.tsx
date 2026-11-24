@@ -5,7 +5,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BriefcaseBusiness } from "lucide-react";
 import { Card } from "../ui/Card";
 import { useInView } from "@/hooks/useInView";
-import { experiencesData, type Experience } from "@/lib/data/experience-data";
+import { type Experience } from "@/lib/data/experience-data";
 import { formatExperiencePeriod } from "@/lib/utils/format-experience-period";
 import { apiRequest } from "@/lib/api";
 
@@ -31,7 +31,7 @@ function mapExperienceResponse(data: ExperienceApiResponse): Experience {
 
 export default function Experience() {
   const { ref, isVisible } = useInView();
-  const [experiences, setExperiences] = useState<Experience[]>(experiencesData);
+  const [experiences, setExperiences] = useState<Experience[]>([]);
 
   useEffect(() => {
     let isActive = true;

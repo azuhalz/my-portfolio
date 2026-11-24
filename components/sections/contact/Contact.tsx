@@ -8,11 +8,7 @@ import { ContactForm } from "@/components/sections/contact/ContactForm";
 import { ContactInfo } from "@/components/sections/contact/ContactInfo";
 import { useInView } from "@/hooks/useInView";
 import { apiRequest } from "@/lib/api";
-import {
-  contactInfo,
-  type ContactContent,
-  type SocialLink,
-} from "@/lib/data/contact-data";
+import { contactSocials, type ContactContent } from "@/lib/data/contact-data";
 
 type ContactApiResponse = {
   description: string;
@@ -23,36 +19,30 @@ type ContactApiResponse = {
 
 export default function Contact() {
   const { ref, isVisible } = useInView();
-  const [contact, setContact] = useState<ContactContent>(contactInfo);
+  const [contact, setContact] = useState<ContactContent | null>(null);
 
   useEffect(() => {
-    let isMounted = true;
+    let isActive = true;
 
     apiRequest<ContactApiResponse>("/api/contact")
       .then((data) => {
-        if (!isMounted) return;
+        if (!isActive) return;
 
-        const socialLinks: SocialLink[] = [
-          {
-            name: "Email",
-            url: data.email ? `mailto:${data.email}` : "",
-            iconType: "email",
-          },
-          {
-            name: "LinkedIn",
-            url: data.linkedin_url,
-            iconType: "linkedin",
-          },
-          {
-            name: "GitHub",
-            url: data.github_url,
-            iconType: "github",
-          },
-        ];
-
-        const socials = socialLinks.filter(
-          (social) => social.url.trim() !== "",
-        );
+        const socials = contactSocials
+          .map((social) => {
+            switch (social.iconType) {
+              case "email":
+                return {
+                  ...social,
+                  url: data.email ? `mailto:${data.email}` : "",
+                };
+              case "linkedin":
+                return { ...social, url: data.linkedin_url };
+              case "github":
+                return { ...social, url: data.github_url };
+            }
+          })
+          .filter((social) => social.url.trim() !== "");
 
         setContact({
           description: data.description,
@@ -64,7 +54,7 @@ export default function Contact() {
       });
 
     return () => {
-      isMounted = false;
+      isActive = false;
     };
   }, []);
 
@@ -80,7 +70,7 @@ export default function Contact() {
         <SectionHeading title="Contact Me" icon={<FaEnvelope size={24} />} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 pt-2">
-          <ContactInfo contact={contact} />
+          {contact && <ContactInfo contact={contact} />}
           <ContactForm />
         </div>
       </Card>

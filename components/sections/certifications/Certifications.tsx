@@ -3,10 +3,7 @@
 import { useEffect, useState } from "react";
 import { useInView } from "@/hooks/useInView";
 import { apiRequest } from "@/lib/api";
-import {
-  certificationsData,
-  type Certification,
-} from "@/lib/data/certifications-data";
+import { type Certification } from "@/lib/data/certifications-data";
 import CertificationCarousel from "./CertificationCarousel";
 
 type CertificationApiResponse = {
@@ -34,8 +31,7 @@ function mapCertificationResponse(
 export default function Certifications() {
   const { ref, isVisible } = useInView();
 
-  const [certifications, setCertifications] =
-    useState<Certification[]>(certificationsData);
+  const [certifications, setCertifications] = useState<Certification[]>([]);
 
   useEffect(() => {
     let isActive = true;

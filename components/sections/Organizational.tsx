@@ -5,10 +5,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card } from "../ui/Card";
 import { UsersRound } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
-import {
-  organizationsData,
-  type Organization,
-} from "@/lib/data/organizational-data";
+import { type Organization } from "@/lib/data/organizational-data";
 import { formatExperiencePeriod } from "@/lib/utils/format-experience-period";
 import { apiRequest } from "@/lib/api";
 
@@ -38,8 +35,7 @@ function mapOrganizationResponse(data: OrganizationApiResponse): Organization {
 
 export default function Organizational() {
   const { ref, isVisible } = useInView();
-  const [organizations, setOrganizations] =
-    useState<Organization[]>(organizationsData);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
 
   useEffect(() => {
     let isActive = true;
