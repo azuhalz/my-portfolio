@@ -6,7 +6,6 @@ import {
   FolderKanban,
   GraduationCap,
   House,
-  Layers3,
   Mail,
   Send,
   Settings,
@@ -25,8 +24,7 @@ export const dashboardNavItems: DashboardNavItem[] = [
   {
     label: "Dashboard",
     href: "/cms/dashboard",
-    description:
-      "Welcome back, Zhafran! 👋 Here's what's happening with your portfolio.",
+    description: "Overview of your portfolio content and activity.",
     icon: House,
   },
   {
@@ -40,12 +38,6 @@ export const dashboardNavItems: DashboardNavItem[] = [
     href: "/cms/about",
     description: "Edit the content of your about section.",
     icon: UserPen,
-  },
-  {
-    label: "Tech Stack",
-    href: "/cms/tech-stack",
-    description: "Edit the content of your tech stack section.",
-    icon: Layers3,
   },
   {
     label: "Projects",

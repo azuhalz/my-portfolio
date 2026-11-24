@@ -43,13 +43,13 @@ export function ProfileMenu() {
         >
           <Image
             src="/profile4.png"
-            alt="Admin User"
+            alt="Zuhal"
             width={46}
             height={46}
             className="size-11 rounded-full border border-primary/60 object-cover"
           />
           <div className="leading-5">
-            <p className="text-sm font-medium">Zhafran</p>
+            <p className="text-sm font-medium">Zuhal</p>
             <p className="text-xs text-text-secondary">
               ahmadzuhalzhafran@gmail.com
             </p>

@@ -17,7 +17,6 @@ export function CmsSidebar() {
       </p>
 
       <nav className="relative mt-9 space-y-2" aria-label="CMS navigation">
-        {/* Animated sliding highlight background */}
         {activeIndex !== -1 && (
           <div
             aria-hidden="true"
@@ -63,9 +62,7 @@ export function CmsSidebar() {
         })}
       </nav>
 
-      <p className="mt-auto px-6 text-xs text-text-secondary">
-        Zhafran CMS v1.0.0
-      </p>
+      <p className="mt-auto px-6 text-xs text-text-secondary">AZZ CMS v1.0.0</p>
     </aside>
   );
 }
