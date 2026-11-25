@@ -134,6 +134,85 @@ func (r *ProjectRepository) loadImages(
 	return nil
 }
 
+func (r *ProjectRepository) loadImagesForProjects(
+	ctx context.Context,
+	projects []model.Project,
+) error {
+	if len(projects) == 0 {
+		return nil
+	}
+
+	projectIndexes := make(map[int16]int, len(projects))
+	projectIDs := make([]int16, 0, len(projects))
+
+	for i := range projects {
+		projectIndexes[projects[i].ID] = i
+		projectIDs = append(projectIDs, projects[i].ID)
+	}
+
+	query := `
+		SELECT
+			id,
+			project_id,
+			mime_type,
+			file_name,
+			sort_order,
+			created_at
+		FROM project_images
+		WHERE project_id = ANY($1::smallint[])
+		ORDER BY project_id ASC, sort_order ASC, id ASC
+	`
+
+	rows, err := r.db.Query(ctx, query, projectIDs)
+	if err != nil {
+		return fmt.Errorf("failed to get project images: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var image model.ProjectImage
+		var fileName sql.NullString
+
+		err := rows.Scan(
+			&image.ID,
+			&image.ProjectID,
+			&image.MimeType,
+			&fileName,
+			&image.SortOrder,
+			&image.CreatedAt,
+		)
+		if err != nil {
+			return fmt.Errorf("failed to scan project image: %w", err)
+		}
+
+		if fileName.Valid {
+			image.FileName = &fileName.String
+		}
+
+		index, exists := projectIndexes[image.ProjectID]
+		if !exists {
+			continue
+		}
+
+		image.ImageURL = fmt.Sprintf(
+			"/api/projects/%s/images/%d",
+			projects[index].Slug,
+			image.ID,
+		)
+
+		projects[index].Images = append(
+			projects[index].Images,
+			image,
+		)
+	}
+
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("failed to iterate project images: %w", err)
+	}
+
+	return nil
+}
+
 func (r *ProjectRepository) GetAll(ctx context.Context) ([]model.Project, error) {
 	query := `
 		SELECT
@@ -176,10 +255,8 @@ func (r *ProjectRepository) GetAll(ctx context.Context) ([]model.Project, error)
 		return nil, fmt.Errorf("failed to iterate projects: %w", err)
 	}
 
-	for i := range projects {
-		if err := r.loadImages(ctx, &projects[i]); err != nil {
-			return nil, err
-		}
+	if err := r.loadImagesForProjects(ctx, projects); err != nil {
+		return nil, err
 	}
 
 	return projects, nil
