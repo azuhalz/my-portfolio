@@ -11,6 +11,7 @@ export type ImageUploadFieldProps = {
   className?: string;
   accept?: string;
   disabled?: boolean;
+  required?: boolean;
 };
 
 export function ImageUploadField({
@@ -21,6 +22,7 @@ export function ImageUploadField({
   className = "",
   accept = "image/png, image/jpeg, image/webp",
   disabled = false,
+  required = false,
 }: ImageUploadFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef<string | null>(null);
@@ -73,7 +75,10 @@ export function ImageUploadField({
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       {label && (
-        <span className="text-sm font-medium text-text-secondary">{label}</span>
+        <span className="text-sm font-medium text-text-secondary">
+          {label}
+          {required && <span className="text-red-400 ml-1">*</span>}
+        </span>
       )}
 
       <div className="flex items-center gap-4">

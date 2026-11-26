@@ -8,6 +8,7 @@ type SocialLinksFieldProps = {
   onChange: (index: number, newUrl: string) => void;
   variant?: "plain" | "boxed";
   disabled?: boolean;
+  required?: boolean;
 };
 
 const SOCIAL_ICONS: Record<SocialIconType, ReactNode> = {
@@ -34,6 +35,7 @@ export function SocialLinksField({
   onChange,
   variant = "plain",
   disabled = false,
+  required = false,
 }: SocialLinksFieldProps) {
   const styles = VARIANT_STYLES[variant];
 
@@ -41,6 +43,7 @@ export function SocialLinksField({
     <div className="flex flex-col gap-3">
       <span className="text-sm font-medium text-text-secondary">
         Social Links
+        {required && <span className="text-red-400 ml-1">*</span>}
       </span>
 
       <div className="flex flex-col gap-2.5">
@@ -58,6 +61,7 @@ export function SocialLinksField({
                 placeholder={`URL untuk ${social.name}`}
                 aria-label={`URL untuk ${social.name}`}
                 disabled={disabled}
+                required={required}
                 className={`w-full rounded-lg border border-border bg-card text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-primary focus:outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${styles.input}`}
               />
 

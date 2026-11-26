@@ -37,6 +37,7 @@ export function ContactContentForm({
         placeholder="Write a short message for your visitors..."
         rows={6}
         disabled={isSaving}
+        required
       />
 
       <SocialLinksField
@@ -44,6 +45,7 @@ export function ContactContentForm({
         socials={formData.socials}
         onChange={onSocialChange}
         disabled={isSaving}
+        required
       />
 
       <PdfUploadField

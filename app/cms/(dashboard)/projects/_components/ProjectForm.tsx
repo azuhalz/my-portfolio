@@ -87,6 +87,7 @@ export function ProjectForm({
             options={projectTypeOptions}
             value={formData.type}
             onChange={(val) => handleFieldChange("type", val)}
+            required
           />
           <SelectField
             label="Role"
@@ -100,6 +101,7 @@ export function ProjectForm({
             value={formData.timeline}
             onChange={(val) => handleFieldChange("timeline", val)}
             placeholder="2025"
+            required
           />
         </div>
 
@@ -109,6 +111,7 @@ export function ProjectForm({
           onChange={(val) => handleFieldChange("overview", val)}
           placeholder="Describe your project, its purpose, features, and impact..."
           rows={3}
+          required
         />
 
         <BulletListField

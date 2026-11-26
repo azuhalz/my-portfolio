@@ -72,6 +72,7 @@ export function HeroContentForm({
               onChange={(value) => onFieldChange(field.key, value)}
               placeholder={field.placeholder}
               disabled={isSaving}
+              required
             />
           ))}
         </div>
@@ -83,6 +84,7 @@ export function HeroContentForm({
             onChange={(value) => onFieldChange("email", value)}
             placeholder="your@email.com"
             disabled={isSaving}
+            required
           />
 
           <TextInputField
@@ -91,6 +93,7 @@ export function HeroContentForm({
             onChange={(value) => onFieldChange("linkedinUrl", value)}
             placeholder="https://linkedin.com/in/username"
             disabled={isSaving}
+            required
           />
 
           <TextInputField
@@ -99,6 +102,7 @@ export function HeroContentForm({
             onChange={(value) => onFieldChange("githubUrl", value)}
             placeholder="https://github.com/username"
             disabled={isSaving}
+            required
           />
 
           <ImageUploadField
@@ -107,6 +111,7 @@ export function HeroContentForm({
             fileName={formData.profileImageName}
             onChange={onImageChange}
             disabled={isSaving}
+            required
           />
         </div>
       </div>
