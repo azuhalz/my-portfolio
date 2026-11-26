@@ -19,7 +19,6 @@ export default function HomePage() {
       <Education />
       <Organizational />
       <Certifications />
-      <Contact />
     </div>
   );
 }

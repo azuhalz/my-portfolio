@@ -48,7 +48,7 @@ export function CmsSidebar() {
       </nav>
 
       <p className="mt-auto px-6 text-xs text-text-secondary">
-        Zhafran CMS v1.0.0
+        Zuhal CMS v1.0.0
       </p>
     </aside>
   );
