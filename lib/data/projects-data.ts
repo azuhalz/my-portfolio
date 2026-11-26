@@ -2,7 +2,7 @@ export const projectTypeOptions = [
   "Web App",
   "Mobile App",
   "Desktop App",
-  "Game",
+  "Game App",
   "Other",
 ];
 
@@ -11,7 +11,6 @@ export const projectRoleOptions = [
   "Backend Developer",
   "Fullstack Developer",
   "iOS Developer",
-  "Android Developer",
   "Game Developer",
 ];
 

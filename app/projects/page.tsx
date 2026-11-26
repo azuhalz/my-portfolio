@@ -10,7 +10,13 @@ import { Pagination } from "@/components/ui/Pagination";
 import { usePagination } from "@/hooks/usePagination";
 import { apiRequest } from "@/lib/api";
 
-const categories = ["All", "Web", "Mobile"];
+const categoryTypeMap: Record<string, string> = {
+  Web: "Web App",
+  Mobile: "Mobile App",
+  Desktop: "Desktop App",
+  Game: "Game App",
+};
+const categories = ["All", ...Object.keys(categoryTypeMap)];
 const PROJECTS_PER_PAGE = 3;
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 
@@ -99,7 +105,7 @@ export default function AllProjectsPage() {
   const [allProjects, setAllProjects] = useState<ProjectWithCreatedAt[]>([]);
   const [activeCategory, setActiveCategory] = useState("All");
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<ProjectSort>("newest");
+  const [sort, setSort] = useState<ProjectSort>("popular");
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -132,8 +138,7 @@ export default function AllProjectsPage() {
       .filter((project) => {
         const matchesCategory =
           activeCategory === "All" ||
-          (activeCategory === "Web" && project.type === "Web App") ||
-          (activeCategory === "Mobile" && project.type === "Mobile App");
+          project.type === categoryTypeMap[activeCategory];
 
         const searchableProject = [
           project.title,
@@ -147,6 +152,10 @@ export default function AllProjectsPage() {
         return matchesCategory && searchableProject.includes(normalizedQuery);
       })
       .sort((first, second) => {
+        if (sort === "popular") {
+          return 0;
+        }
+
         if (sort === "title") {
           return first.title.localeCompare(second.title);
         }
