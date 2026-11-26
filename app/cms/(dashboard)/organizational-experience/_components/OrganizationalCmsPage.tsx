@@ -128,8 +128,8 @@ export function OrganizationalCmsPage() {
       );
 
       setOrganizations((prev) => [
-        ...prev,
         mapOrganization(createdOrganization),
+        ...prev,
       ]);
 
       setIsAdding(false);

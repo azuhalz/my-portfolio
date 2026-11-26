@@ -110,8 +110,8 @@ export function CertificationsCmsPage() {
       );
 
       setCertifications((prev) => [
-        ...prev,
         mapCertification(createdCertification),
+        ...prev,
       ]);
 
       setIsAdding(false);

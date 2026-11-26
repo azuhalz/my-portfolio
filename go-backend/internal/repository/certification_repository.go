@@ -96,26 +96,76 @@ func (r *CertificationRepository) GetByID(ctx context.Context, id int16) (model.
 	return certification, nil
 }
 
-func (r *CertificationRepository) Create(ctx context.Context, request model.CreateCertificationRequest) (model.Certification, error) {
-	query := `INSERT INTO certifications (
-		name, issuer, issued_date, expiry_date,
-		credential_url, sort_order, created_at, updated_at
-	) VALUES (
-		$1, $2, $3, $4, $5,
-		COALESCE((SELECT MAX(sort_order) + 1 FROM certifications), 0),
-		NOW(), NOW()
-	) RETURNING ` + certificationColumns
+func (r *CertificationRepository) Create(
+	ctx context.Context,
+	request model.CreateCertificationRequest,
+) (model.Certification, error) {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return model.Certification{}, fmt.Errorf(
+			"failed to begin certification creation: %w", err,
+		)
+	}
+	defer tx.Rollback(ctx)
 
-	certification, err := scanCertification(r.db.QueryRow(ctx, query,
-		request.Name,
-		request.Issuer,
-		request.IssuedDate,
-		request.ExpiryDate,
-		request.CredentialURL,
-	))
+	if _, err := tx.Exec(ctx, `
+		LOCK TABLE certifications IN SHARE ROW EXCLUSIVE MODE
+	`); err != nil {
+		return model.Certification{}, fmt.Errorf(
+			"failed to lock certifications table: %w", err,
+		)
+	}
+
+	if _, err := tx.Exec(ctx, `
+		UPDATE certifications
+		SET
+			sort_order = sort_order + 1,
+			updated_at = NOW()
+	`); err != nil {
+		return model.Certification{}, fmt.Errorf(
+			"failed to shift certification order: %w", err,
+		)
+	}
+
+	query := `
+		INSERT INTO certifications (
+			name,
+			issuer,
+			issued_date,
+			expiry_date,
+			credential_url,
+			sort_order,
+			created_at,
+			updated_at
+		)
+		VALUES (
+			$1, $2, $3, $4, $5,
+			0, NOW(), NOW()
+		)
+		RETURNING ` + certificationColumns
+
+	certification, err := scanCertification(
+		tx.QueryRow(
+			ctx,
+			query,
+			request.Name,
+			request.Issuer,
+			request.IssuedDate,
+			request.ExpiryDate,
+			request.CredentialURL,
+		),
+	)
 
 	if err != nil {
-		return model.Certification{}, fmt.Errorf("failed to create certification: %w", err)
+		return model.Certification{}, fmt.Errorf(
+			"failed to create certification: %w", err,
+		)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return model.Certification{}, fmt.Errorf(
+			"failed to commit certification creation: %w", err,
+		)
 	}
 
 	return certification, nil

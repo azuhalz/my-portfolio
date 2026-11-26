@@ -136,7 +136,7 @@ export function ProjectsCmsPage() {
         `/api/projects/${createdProject.slug}`,
       );
 
-      setProjects((prev) => [...prev, mapProject(updatedProject)]);
+      setProjects((prev) => [mapProject(updatedProject), ...prev]);
       setIsAdding(false);
       await notifyAdded("project");
     } catch (err) {

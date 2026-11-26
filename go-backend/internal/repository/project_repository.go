@@ -307,6 +307,33 @@ func (r *ProjectRepository) Create(
 	slug string,
 	request model.CreateProjectRequest,
 ) (model.Project, error) {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return model.Project{}, fmt.Errorf(
+			"failed to begin project creation: %w", err,
+		)
+	}
+	defer tx.Rollback(ctx)
+
+	if _, err := tx.Exec(ctx, `
+		LOCK TABLE projects IN SHARE ROW EXCLUSIVE MODE
+	`); err != nil {
+		return model.Project{}, fmt.Errorf(
+			"failed to lock projects table: %w", err,
+		)
+	}
+
+	if _, err := tx.Exec(ctx, `
+		UPDATE projects
+		SET
+			sort_order = sort_order + 1,
+			updated_at = NOW()
+	`); err != nil {
+		return model.Project{}, fmt.Errorf(
+			"failed to shift project order: %w", err,
+		)
+	}
+
 	query := `
 		INSERT INTO projects (
 			slug,
@@ -326,10 +353,7 @@ func (r *ProjectRepository) Create(
 		VALUES (
 			$1, $2, $3, $4, $5, $6, $7,
 			COALESCE(NULLIF($8, '')::jsonb, '[]'::jsonb),
-			$9, $10,
-			COALESCE((SELECT MAX(sort_order) + 1 FROM projects), 0),
-			NOW(),
-			NOW()
+			$9, $10, 0, NOW(), NOW()
 		)
 		RETURNING
 			id,
@@ -349,7 +373,7 @@ func (r *ProjectRepository) Create(
 	`
 
 	project, err := scanProject(
-		r.db.QueryRow(
+		tx.QueryRow(
 			ctx,
 			query,
 			slug,
@@ -372,7 +396,15 @@ func (r *ProjectRepository) Create(
 			return model.Project{}, ErrDuplicateSlug
 		}
 
-		return model.Project{}, fmt.Errorf("failed to create project: %w", err)
+		return model.Project{}, fmt.Errorf(
+			"failed to create project: %w", err,
+		)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return model.Project{}, fmt.Errorf(
+			"failed to commit project creation: %w", err,
+		)
 	}
 
 	return project, nil

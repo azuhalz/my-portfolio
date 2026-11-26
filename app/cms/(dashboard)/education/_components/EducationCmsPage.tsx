@@ -107,7 +107,7 @@ export function EducationCmsPage() {
         },
       );
 
-      setEducations((prev) => [...prev, mapEducation(createdEducation)]);
+      setEducations((prev) => [mapEducation(createdEducation), ...prev]);
 
       setIsAdding(false);
       await notifyAdded("education");

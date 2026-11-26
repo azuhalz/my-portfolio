@@ -148,32 +148,74 @@ func (r *ExperienceRepository) Create(
 		)
 	}
 
-	query := `INSERT INTO experiences (
-		type, title, organization, start_date, end_date, points,
-		sort_order, created_at, updated_at
-	) VALUES (
-		$1, $2, $3, $4, $5, $6::jsonb,
-		COALESCE(
-			(SELECT MAX(sort_order) + 1 FROM experiences WHERE type = $1::varchar),
-			0
-		),
-		NOW(), NOW()
-	) RETURNING ` + experienceColumns
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return model.Experience{}, fmt.Errorf(
+			"failed to begin experience creation: %w", err,
+		)
+	}
+	defer tx.Rollback(ctx)
 
-	experience, err := scanExperience(r.db.QueryRow(
-		ctx,
-		query,
-		request.Type,
-		request.Title,
-		request.Organization,
-		request.StartDate,
-		request.EndDate,
-		string(pointsJSON),
-	))
+	if _, err := tx.Exec(ctx, `
+		LOCK TABLE experiences IN SHARE ROW EXCLUSIVE MODE
+	`); err != nil {
+		return model.Experience{}, fmt.Errorf(
+			"failed to lock experiences table: %w", err,
+		)
+	}
+
+	if _, err := tx.Exec(ctx, `
+		UPDATE experiences
+		SET
+			sort_order = sort_order + 1,
+			updated_at = NOW()
+		WHERE type = $1
+	`, request.Type); err != nil {
+		return model.Experience{}, fmt.Errorf(
+			"failed to shift experience order: %w", err,
+		)
+	}
+
+	query := `
+		INSERT INTO experiences (
+			type,
+			title,
+			organization,
+			start_date,
+			end_date,
+			points,
+			sort_order,
+			created_at,
+			updated_at
+		)
+		VALUES (
+			$1, $2, $3, $4, $5, $6::jsonb,
+			0, NOW(), NOW()
+		)
+		RETURNING ` + experienceColumns
+
+	experience, err := scanExperience(
+		tx.QueryRow(
+			ctx,
+			query,
+			request.Type,
+			request.Title,
+			request.Organization,
+			request.StartDate,
+			request.EndDate,
+			string(pointsJSON),
+		),
+	)
 
 	if err != nil {
 		return model.Experience{}, fmt.Errorf(
 			"failed to create experience: %w", err,
+		)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return model.Experience{}, fmt.Errorf(
+			"failed to commit experience creation: %w", err,
 		)
 	}
 

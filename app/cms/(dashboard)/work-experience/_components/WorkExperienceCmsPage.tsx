@@ -108,7 +108,7 @@ export function WorkExperienceCmsPage() {
         },
       );
 
-      setExperiences((prev) => [...prev, mapExperience(createdExperience)]);
+      setExperiences((prev) => [mapExperience(createdExperience), ...prev]);
 
       setIsAdding(false);
       await notifyAdded("experience");

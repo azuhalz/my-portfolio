@@ -92,31 +92,80 @@ func (r *EducationRepository) GetByID(ctx context.Context, id int16) (model.Educ
 	return education, nil
 }
 
-func (r *EducationRepository) Create(ctx context.Context, request model.CreateEducationRequest) (model.Education, error) {
-	query := `INSERT INTO educations (
-		institution, level, field_of_study, start_year,
-		end_year, is_current, gpa, sort_order, created_at, updated_at
-	) VALUES (
-		$1, $2, $3, $4, $5, $6, $7,
-		COALESCE(
-			(SELECT MAX(sort_order) + 1 FROM educations),
-			0
-		),
-		NOW(), NOW()
-	) RETURNING ` + educationColumns
+func (r *EducationRepository) Create(
+	ctx context.Context,
+	request model.CreateEducationRequest,
+) (model.Education, error) {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return model.Education{}, fmt.Errorf(
+			"failed to begin education creation: %w", err,
+		)
+	}
+	defer tx.Rollback(ctx)
 
-	education, err := scanEducation(r.db.QueryRow(ctx, query,
-		request.Institution,
-		request.Level,
-		request.FieldOfStudy,
-		request.StartYear,
-		request.EndYear,
-		request.IsCurrent,
-		request.GPA,
-	))
+	if _, err := tx.Exec(ctx, `
+		LOCK TABLE educations IN SHARE ROW EXCLUSIVE MODE
+	`); err != nil {
+		return model.Education{}, fmt.Errorf(
+			"failed to lock educations table: %w", err,
+		)
+	}
+
+	if _, err := tx.Exec(ctx, `
+		UPDATE educations
+		SET
+			sort_order = sort_order + 1,
+			updated_at = NOW()
+	`); err != nil {
+		return model.Education{}, fmt.Errorf(
+			"failed to shift education order: %w", err,
+		)
+	}
+
+	query := `
+		INSERT INTO educations (
+			institution,
+			level,
+			field_of_study,
+			start_year,
+			end_year,
+			is_current,
+			gpa,
+			sort_order,
+			created_at,
+			updated_at
+		)
+		VALUES (
+			$1, $2, $3, $4, $5, $6, $7,
+			0, NOW(), NOW()
+		)
+		RETURNING ` + educationColumns
+
+	education, err := scanEducation(
+		tx.QueryRow(
+			ctx,
+			query,
+			request.Institution,
+			request.Level,
+			request.FieldOfStudy,
+			request.StartYear,
+			request.EndYear,
+			request.IsCurrent,
+			request.GPA,
+		),
+	)
 
 	if err != nil {
-		return model.Education{}, fmt.Errorf("failed to create education: %w", err)
+		return model.Education{}, fmt.Errorf(
+			"failed to create education: %w", err,
+		)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return model.Education{}, fmt.Errorf(
+			"failed to commit education creation: %w", err,
+		)
 	}
 
 	return education, nil
