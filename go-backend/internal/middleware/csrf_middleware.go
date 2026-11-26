@@ -43,7 +43,7 @@ func CSRFMiddleware(next http.Handler) http.Handler {
 		csrf.Secure(os.Getenv("APP_ENV") == "production"),
 		csrf.Path("/"),
 		csrf.HttpOnly(true),
-		csrf.SameSite(csrf.SameSiteLaxMode),
+		csrf.SameSite(csrf.SameSiteNoneMode),
 		csrf.TrustedOrigins(trustedOrigins),
 	)(next)
 }
