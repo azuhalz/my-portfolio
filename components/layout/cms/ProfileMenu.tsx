@@ -2,14 +2,47 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { apiRequest } from "@/lib/api";
+import type { AccountData } from "@/lib/data/settings-data";
 
 export function ProfileMenu() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [account, setAccount] = useState<AccountData | null>(null);
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function fetchAdmin() {
+      try {
+        const data = await apiRequest<AccountData>("/api/admin");
+        if (isActive) {
+          setAccount({ name: data.name, email: data.email });
+        }
+      } catch {
+        // Ignore fetch errors in header menu
+      }
+    }
+
+    void fetchAdmin();
+
+    const handleProfileUpdated = (event: Event) => {
+      const customEvent = event as CustomEvent<AccountData>;
+      if (customEvent.detail) {
+        setAccount(customEvent.detail);
+      }
+    };
+
+    window.addEventListener("admin-profile-updated", handleProfileUpdated);
+
+    return () => {
+      isActive = false;
+      window.removeEventListener("admin-profile-updated", handleProfileUpdated);
+    };
+  }, []);
 
   async function handleLogout() {
     if (loading) return;
@@ -43,15 +76,15 @@ export function ProfileMenu() {
         >
           <Image
             src="/profile4.png"
-            alt="Zuhal"
+            alt={account?.name ?? "Admin"}
             width={46}
             height={46}
             className="size-11 rounded-full border border-primary/60 object-cover"
           />
           <div className="leading-5">
-            <p className="text-sm font-medium">Zuhal</p>
+            <p className="text-sm font-medium">{account?.name ?? "Admin"}</p>
             <p className="text-xs text-text-secondary">
-              ahmadzuhalzhafran@gmail.com
+              {account?.email ?? "..."}
             </p>
           </div>
           <ChevronDown

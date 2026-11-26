@@ -102,6 +102,15 @@ export function ProfileSettingsSection() {
         email: updatedProfile.email,
       });
 
+      window.dispatchEvent(
+        new CustomEvent<AccountData>("admin-profile-updated", {
+          detail: {
+            name: updatedProfile.name,
+            email: updatedProfile.email,
+          },
+        }),
+      );
+
       await notify({
         tone: "success",
         title: "Profile updated",
