@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE_URL = "";
 
 type ApiOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
@@ -41,10 +41,6 @@ export async function apiRequest<T>(
   endpoint: string,
   options: ApiOptions = {},
 ): Promise<T> {
-  if (!API_BASE_URL) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured");
-  }
-
   const method = (options.method ?? "GET").toUpperCase();
   const headers = new Headers(options.headers);
 

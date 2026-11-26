@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const backendURL = process.env.BACKEND_URL || "http://localhost:8080";
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
 
@@ -7,7 +9,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "http://localhost:8080/api/:path*",
+        destination: `${backendURL}/api/:path*`,
       },
     ];
   },

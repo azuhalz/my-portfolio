@@ -17,13 +17,21 @@ import (
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil {
-		log.Fatal("Error loading .env file")
-	}
+	_ = godotenv.Load()
 
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
 		log.Fatal("DATABASE_URL environment variable is required")
+	}
+
+	for _, key := range []string{"JWT_SECRET", "CSRF_SECRET"} {
+		if len(os.Getenv(key)) < 32 {
+			log.Fatalf("%s must be at least 32 characters", key)
+		}
+	}
+
+	if strings.TrimSpace(os.Getenv("ALLOWED_ORIGINS")) == "" {
+		log.Fatal("ALLOWED_ORIGINS environment variable is required")
 	}
 
 	dbPool, err := database.NewPostgresPool(databaseURL)
@@ -200,8 +208,13 @@ func main() {
 	csrfHandler := middleware.CSRFMiddleware(mux)
 	corsHandlerWithCSRF := corsHandler.Handler(csrfHandler)
 
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
 	server := &http.Server{
-		Addr:              ":8080",
+		Addr:              ":" + port,
 		Handler:           corsHandlerWithCSRF,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
@@ -209,7 +222,7 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	log.Println("Server running at http://localhost:8080")
+	log.Printf("Server listening on port %s", port)
 
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatal(err)
