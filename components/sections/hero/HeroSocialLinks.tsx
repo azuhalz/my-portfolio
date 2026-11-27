@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
 import type { HeroFormData } from "@/lib/data/hero-data";
+import { getSocialHref } from "@/lib/utils/social-link";
 
 const iconMap: Record<
   HeroFormData["socials"][number]["iconType"],
@@ -21,7 +22,7 @@ export function HeroSocialLinks({ socials }: HeroSocialLinksProps) {
       {socials.map((social) => (
         <Link
           key={social.name}
-          href={social.url}
+          href={getSocialHref(social.url, social.iconType)}
           target={social.iconType !== "email" ? "_blank" : undefined}
           rel={social.iconType !== "email" ? "noopener noreferrer" : undefined}
           aria-label={social.name}

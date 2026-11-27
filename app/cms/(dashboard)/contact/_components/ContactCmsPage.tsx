@@ -29,9 +29,7 @@ function mapContactResponse(contact: ContactApiResponse): ContactContent {
         case "email":
           return {
             ...social,
-            url: contact.email.startsWith("mailto:")
-              ? contact.email
-              : `mailto:${contact.email}`,
+            url: contact.email.replace(/^mailto:/i, ""),
           };
 
         case "linkedin":

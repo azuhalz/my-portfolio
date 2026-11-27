@@ -5,6 +5,7 @@ import {
   type SocialIconType,
 } from "@/lib/data/contact-data";
 import { getSocialDisplayValue } from "@/lib/utils/social-link";
+import { getSocialHref } from "@/lib/utils/social-link";
 
 type ContactInfoProps = {
   contact: ContactContent;
@@ -32,7 +33,7 @@ export function ContactInfo({ contact }: ContactInfoProps) {
         {contact.socials.map((social) => (
           <Link
             key={social.name}
-            href={social.url}
+            href={getSocialHref(social.url, social.iconType)}
             target={social.iconType !== "email" ? "_blank" : undefined}
             rel={
               social.iconType !== "email" ? "noopener noreferrer" : undefined

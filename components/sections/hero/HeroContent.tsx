@@ -2,6 +2,7 @@
 
 import type { HeroFormData } from "@/lib/data/hero-data";
 import { Button } from "@/components/ui/Button";
+import { ArrowUpRight } from "lucide-react";
 
 type HeroContentProps = {
   data: Pick<
@@ -28,6 +29,7 @@ export function HeroContent({ data }: HeroContentProps) {
           className="whitespace-nowrap"
         >
           {data.workButton}
+          <ArrowUpRight size={18} />
         </Button>
 
         <Button
@@ -36,6 +38,7 @@ export function HeroContent({ data }: HeroContentProps) {
           className="whitespace-nowrap"
         >
           {data.contactButton}
+          <ArrowUpRight size={18} />
         </Button>
       </div>
     </div>

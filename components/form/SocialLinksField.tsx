@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
 import type { SocialIconType, SocialLink } from "@/lib/data/contact-data";
+import { getSocialHref } from "@/lib/utils/social-link";
 
 type SocialLinksFieldProps = {
   socials: SocialLink[];
@@ -58,7 +59,13 @@ export function SocialLinksField({
                 type="text"
                 value={social.url}
                 onChange={(e) => onChange(index, e.target.value)}
-                placeholder={`URL untuk ${social.name}`}
+                placeholder={
+                  social.iconType === "email"
+                    ? "your@email.com"
+                    : social.iconType === "linkedin"
+                      ? "linkedin.com/in/username"
+                      : "github.com/username"
+                }
                 aria-label={`URL untuk ${social.name}`}
                 disabled={disabled}
                 required={required}
@@ -67,7 +74,7 @@ export function SocialLinksField({
 
               {social.url ? (
                 <a
-                  href={social.url}
+                  href={getSocialHref(social.url, social.iconType)}
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`Buka ${social.name}`}
