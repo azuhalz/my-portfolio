@@ -4,7 +4,7 @@ export const projectTypeOptions = [
   "Web App",
   "Mobile App",
   "Desktop App",
-  "Game",
+  "Game App",
   "Other",
 ];
 
@@ -13,7 +13,6 @@ export const projectRoleOptions = [
   "Backend Developer",
   "Fullstack Developer",
   "iOS Developer",
-  "Android Developer",
   "Game Developer",
 ];
 
@@ -34,6 +33,52 @@ export const emptyProject = {
 export type Project = typeof emptyProject;
 
 export const projectsData: Project[] = [
+  {
+    slug: "my-portfolio-with-cms",
+    title: "My Portfolio with CMS",
+    type: "Web App",
+    role: "Fullstack Developer",
+    timeline: "2026",
+    overview:
+      "MyPortfolio is a full-stack personal portfolio website built from scratch to showcase my profile, projects, work experience, education, and certifications. It features a custom Content Management System (CMS) that allows me to manage portfolio content without modifying the source code. The application uses Next.js and React for the frontend, Go for the REST API backend, and PostgreSQL for data storage. It also implements authentication, secure API communication, CRUD operations, and dashboard analytics. The entire application is deployed online using Vercel and Neon PostgreSQL.",
+    techStack: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Golang",
+      "PostgreSQL",
+    ],
+    learnings: [
+      "Frontend Development: Built responsive and reusable user interfaces using React, Next.js, TypeScript, and Tailwind CSS.",
+      "Next.js Architecture: Learned App Router, layouts, dynamic routes, client and server components, and production builds.",
+      "API Integration: Connected the frontend to a Go REST API using asynchronous requests, handled API responses, and managed loading and error states.",
+      "Backend Development: Built a REST API with Go using a structured architecture with handlers, services, and repositories.",
+      "Database Management: Designed relational database tables, relationships, constraints, and SQL queries using PostgreSQL.",
+      "CRUD Operations: Implemented Create, Read, Update, and Delete operations to manage portfolio content through a custom CMS.",
+      "Authentication & Security: Implemented JWT authentication, CSRF protection, CORS configuration, and secure HTTP cookie handling.",
+      "Deployment & Production: Deployed the frontend and backend using Vercel, connected the application to Neon PostgreSQL, and configured production environment variables.",
+      "Problem Solving: Debugged frontend, backend, database, API integration, and deployment issues throughout the development process.",
+    ],
+    image: [
+      "/images/myportfolio/1.png",
+      "/images/myportfolio/2.png",
+      "/images/myportfolio/3.png",
+      "/images/myportfolio/4.png",
+      "/images/myportfolio/5.png",
+      "/images/myportfolio/6.png",
+      "/images/myportfolio/7.png",
+      "/images/myportfolio/8.png",
+      "/images/myportfolio/9.png",
+      "/images/myportfolio/10.png",
+      "/images/myportfolio/11.png",
+      "/images/myportfolio/12.png",
+      "/images/myportfolio/13.png",
+      "/images/myportfolio/14.png",
+    ],
+    liveDemoLink: "https://youtu.be/HwJXb_lauAY",
+    githubLink: "https://github.com/Final-Challenge-A06/Final-Challenge",
+  },
   {
     slug: "billo",
     title: "Billo",

@@ -26,7 +26,7 @@ export const dashboardNavItems: DashboardNavItem[] = [
     label: "Dashboard",
     href: "/cms/dashboard",
     description:
-      "Welcome back, Zhafran! 👋 Here's what's happening with your portfolio.",
+      "Welcome back, Zuhal! 👋 Here's what's happening with your portfolio.",
     icon: House,
   },
   {

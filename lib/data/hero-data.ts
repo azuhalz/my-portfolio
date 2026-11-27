@@ -17,7 +17,7 @@ export type HeroFormData = {
 // Data default (awal) untuk Hero Section
 export const initialHeroData: HeroFormData = {
   greetingText: "Hi, I'm",
-  displayName: "Zhafran",
+  displayName: "Zuhal",
   headline: "Frontend & iOS Developer",
   workButton: "View My Work ↗",
   contactButton: "Contact Me ↗",

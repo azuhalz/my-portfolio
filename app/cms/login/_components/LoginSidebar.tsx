@@ -27,7 +27,7 @@ export function LoginSidebar({ getIcon }: LoginSidebarProps) {
         <BenefitsList getIcon={getIcon} />
       </div>
       <p className="text-sm text-text-secondary/40">
-        © 2026 Zhafran. All rights reserved.
+        © 2026 Zuhal. All rights reserved.
       </p>
     </aside>
   );

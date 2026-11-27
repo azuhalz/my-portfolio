@@ -10,7 +10,7 @@ export default function Footer() {
           AZZ<span className="text-primary">.</span>
         </span>
         <p className="text-text-secondary text-md">
-          © 2026 Zhafran. All rights reserved.
+          © 2026 Zuhal. All rights reserved.
         </p>
         <Button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

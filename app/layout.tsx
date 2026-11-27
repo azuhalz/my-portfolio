@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio - Zhafran",
+  title: "Portfolio - Zuhal",
   description: "Fullstack Developer",
 };
 
