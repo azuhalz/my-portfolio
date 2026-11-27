@@ -33,7 +33,6 @@ export function DashboardTrendCard({
     .join(" ");
 
   const change = trend.change_percent;
-  const hasPreviousData = change !== null;
 
   return (
     <article className="rounded-xl border border-border bg-card/65 p-5">
@@ -43,21 +42,16 @@ export function DashboardTrendCard({
         {total.toLocaleString("en-US")}
       </p>
 
-      <div className="mt-2 flex items-center gap-2 text-xs">
-        {hasPreviousData ? (
-          <>
-            <span className={change >= 0 ? "text-emerald-400" : "text-red-400"}>
-              {change > 0 ? "+" : ""}
-              {change.toFixed(1)}%
-            </span>
-            <span className="text-text-secondary">vs previous 30 days</span>
-          </>
-        ) : (
-          <span className="text-text-secondary">
-            No previous data to compare
+      {change !== null && (
+        <div className="mt-2 flex items-center gap-2 text-xs">
+          <span className={change >= 0 ? "text-emerald-400" : "text-red-400"}>
+            {change > 0 ? "+" : ""}
+            {change.toFixed(1)}%
           </span>
-        )}
-      </div>
+
+          <span className="text-text-secondary">vs previous 30 days</span>
+        </div>
+      )}
 
       <div className="mt-5">
         <svg

@@ -81,31 +81,11 @@ export function DashboardContent() {
 
   const lastUpdated = data.last_updated ? new Date(data.last_updated) : null;
 
-  const metrics = [
-    {
-      label: "Last Updated",
-      value: lastUpdated
-        ? lastUpdated.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })
-        : "—",
-      detail: lastUpdated
-        ? lastUpdated.toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "2-digit",
-          })
-        : undefined,
-      icon: CalendarDays,
-    },
-  ];
-
   return (
     <div className="space-y-4 px-6 py-5">
       <section
-        className="grid grid-cols-1 gap-4 md:grid-cols-3"
-        aria-label="Portfolio analytics"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        aria-label="Portfolio summary and analytics"
       >
         <DashboardTrendCard
           label="Total Projects"
@@ -124,15 +104,28 @@ export function DashboardContent() {
           total={data.total_messages}
           trend={data.messages_trend}
         />
-      </section>
 
-      <section
-        className="grid grid-cols-1 gap-4 md:grid-cols-4"
-        aria-label="Portfolio summary"
-      >
-        {metrics.map((metric) => (
-          <DashboardMetricCard key={metric.label} {...metric} />
-        ))}
+        <DashboardMetricCard
+          label="Last Updated"
+          value={
+            lastUpdated
+              ? lastUpdated.toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : "—"
+          }
+          detail={
+            lastUpdated
+              ? lastUpdated.toLocaleTimeString("en-US", {
+                  hour: "numeric",
+                  minute: "2-digit",
+                })
+              : undefined
+          }
+          icon={CalendarDays}
+        />
       </section>
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[0.76fr_1.34fr]">
