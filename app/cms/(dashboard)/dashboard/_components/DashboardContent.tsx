@@ -1,15 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  CalendarDays,
-  CircleUserRound,
-  FolderKanban,
-  Mail,
-} from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import { apiRequest, ApiError } from "@/lib/api";
 import { DashboardMetricCard } from "@/app/cms/(dashboard)/_components/DashboardMetricCard";
+import { DashboardTrendCard } from "./DashboardTrendCard";
 import { RecentMessages } from "./RecentMessages";
 import { QuickActions } from "./QuickActions";
 
@@ -22,12 +18,25 @@ interface DashboardMessage {
   is_read: boolean;
 }
 
+interface DashboardTrend {
+  current_period: number;
+  previous_period: number;
+  change_percent: number | null;
+  daily: {
+    date: string;
+    count: number;
+  }[];
+}
+
 interface DashboardResponse {
   total_projects: number;
   total_views: number;
   total_messages: number;
   last_updated: string | null;
   recent_messages: DashboardMessage[];
+  projects_trend: DashboardTrend;
+  views_trend: DashboardTrend;
+  messages_trend: DashboardTrend;
 }
 
 export function DashboardContent() {
@@ -74,21 +83,6 @@ export function DashboardContent() {
 
   const metrics = [
     {
-      label: "Total Projects",
-      value: data.total_projects.toLocaleString("en-US"),
-      icon: FolderKanban,
-    },
-    {
-      label: "Total Views",
-      value: data.total_views.toLocaleString("en-US"),
-      icon: CircleUserRound,
-    },
-    {
-      label: "Messages",
-      value: data.total_messages.toLocaleString("en-US"),
-      icon: Mail,
-    },
-    {
       label: "Last Updated",
       value: lastUpdated
         ? lastUpdated.toLocaleDateString("en-US", {
@@ -110,7 +104,30 @@ export function DashboardContent() {
   return (
     <div className="space-y-4 px-6 py-5">
       <section
-        className="grid grid-cols-4 gap-4"
+        className="grid grid-cols-1 gap-4 md:grid-cols-3"
+        aria-label="Portfolio analytics"
+      >
+        <DashboardTrendCard
+          label="Total Projects"
+          total={data.total_projects}
+          trend={data.projects_trend}
+        />
+
+        <DashboardTrendCard
+          label="Total Views"
+          total={data.total_views}
+          trend={data.views_trend}
+        />
+
+        <DashboardTrendCard
+          label="Messages"
+          total={data.total_messages}
+          trend={data.messages_trend}
+        />
+      </section>
+
+      <section
+        className="grid grid-cols-1 gap-4 md:grid-cols-4"
         aria-label="Portfolio summary"
       >
         {metrics.map((metric) => (
@@ -118,7 +135,7 @@ export function DashboardContent() {
         ))}
       </section>
 
-      <section className="grid grid-cols-[0.76fr_1.34fr] gap-4">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[0.76fr_1.34fr]">
         <RecentMessages messages={data.recent_messages} />
         <QuickActions />
       </section>
