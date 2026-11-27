@@ -30,6 +30,8 @@ interface ProjectAPI {
   github_url: string | null;
 }
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
+
 function mapProject(project: ProjectAPI): Project {
   return {
     slug: project.slug,
@@ -40,7 +42,12 @@ function mapProject(project: ProjectAPI): Project {
     overview: project.overview,
     techStack: project.tech_stack ?? [],
     learnings: project.learnings ?? [],
-    image: project.images?.map((image) => image.image_url) ?? [],
+    image:
+      project.images?.map((image) =>
+        image.image_url.startsWith("http")
+          ? image.image_url
+          : `${API_BASE_URL}${image.image_url}`,
+      ) ?? [],
     liveDemoLink: project.live_demo_url ?? "",
     githubLink: project.github_url ?? "",
   };

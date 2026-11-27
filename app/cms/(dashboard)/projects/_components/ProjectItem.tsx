@@ -34,6 +34,7 @@ export function ProjectItem({
             alt={title}
             fill
             sizes="96px"
+            unoptimized
             className="object-cover"
           />
         ) : (
