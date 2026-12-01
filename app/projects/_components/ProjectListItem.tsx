@@ -13,28 +13,37 @@ type ProjectListItemProps = {
 export function ProjectListItem({ project }: ProjectListItemProps) {
   return (
     <Card className="mt-4 group relative flex w-full flex-col gap-5 border border-primary/35 p-4 shadow-[0_0_24px_rgba(139,92,246,0.1)] transition-colors hover:border-primary/70 sm:flex-row">
-      {/* Gambar Thumbnail */}
-      <div className="relative h-40 sm:h-auto w-full shrink-0 overflow-hidden rounded-lg border border-border bg-border sm:w-40 md:w-72 lg:w-96">
-        <Image
-          src={project.image[0]}
-          alt={`Preview ${project.title}`}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 768px) 160px, (max-width: 1024px) 288px, 384px"
-          className="object-cover transition-transform duration-300 group-hover:scale-[1.07]"
-        />
+      {/* Project Thumbnail */}
+      <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-lg border border-border bg-border sm:h-auto sm:w-40 md:w-72 lg:w-96">
+        {project.image[0] ? (
+          <Image
+            src={project.image[0]}
+            alt={`Preview ${project.title}`}
+            fill
+            unoptimized
+            sizes="(max-width: 640px) 100vw, (max-width: 768px) 160px, (max-width: 1024px) 288px, 384px"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.07]"
+          />
+        ) : (
+          <div className="flex h-full min-h-40 items-center justify-center text-sm text-text-secondary">
+            No image available
+          </div>
+        )}
       </div>
 
-      {/* Konten Kanan */}
-      <div className="flex min-w-0 w-full flex-1 flex-col pr-0 md:pr-8 justify-between">
+      {/* Project Content */}
+      <div className="flex min-w-0 w-full flex-1 flex-col justify-between pr-0 md:pr-8">
         <div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl sm:text-2xl font-semibold text-white">
+              <h2 className="text-xl font-semibold text-white sm:text-2xl">
                 {project.title}
               </h2>
+
               <Badge>{project.type}</Badge>
             </div>
-            <p className="text-justify mt-3 text-sm sm:text-md leading-6 text-text-secondary line-clamp-3">
+
+            <p className="mt-3 line-clamp-3 text-justify text-sm leading-6 text-text-secondary sm:text-md">
               {project.overview}
             </p>
           </div>
@@ -48,8 +57,8 @@ export function ProjectListItem({ project }: ProjectListItemProps) {
           </div>
         </div>
 
-        {/* Tombol-tombol */}
-        <div className="mt-5 grid w-full grid-cols-1 min-[480px]:grid-cols-3 sm:grid-cols-1 md:grid-cols-3 gap-2">
+        {/* Project Actions */}
+        <div className="mt-5 grid w-full grid-cols-1 gap-2 min-[480px]:grid-cols-3 sm:grid-cols-1 md:grid-cols-3">
           {project.liveDemoLink ? (
             <Button
               href={project.liveDemoLink}

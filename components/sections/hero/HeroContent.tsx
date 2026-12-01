@@ -1,16 +1,17 @@
 "use client";
 
-import { initialHeroData, type HeroFormData } from "@/lib/data/hero-data";
+import type { HeroFormData } from "@/lib/data/hero-data";
 import { Button } from "@/components/ui/Button";
+import { ArrowUpRight } from "lucide-react";
 
 type HeroContentProps = {
-  data?: Pick<
+  data: Pick<
     HeroFormData,
     "greetingText" | "displayName" | "headline" | "workButton" | "contactButton"
   >;
 };
 
-export function HeroContent({ data = initialHeroData }: HeroContentProps) {
+export function HeroContent({ data }: HeroContentProps) {
   return (
     <div className="flex flex-col justify-center text-center md:text-left">
       <p className="text-primary text-xl font-medium mb-2">
@@ -28,6 +29,7 @@ export function HeroContent({ data = initialHeroData }: HeroContentProps) {
           className="whitespace-nowrap"
         >
           {data.workButton}
+          <ArrowUpRight size={18} />
         </Button>
 
         <Button
@@ -36,6 +38,7 @@ export function HeroContent({ data = initialHeroData }: HeroContentProps) {
           className="whitespace-nowrap"
         >
           {data.contactButton}
+          <ArrowUpRight size={18} />
         </Button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Archive, Mail, MailOpen, Trash2 } from "lucide-react";
+import { Mail, MailOpen, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 const ACTION_BUTTON_STYLE =
@@ -10,14 +10,12 @@ const DANGER_BUTTON_STYLE =
 type MessageActionsProps = {
   isRead: boolean;
   onToggleRead: () => void;
-  onArchive: () => void;
   onDelete: () => void;
 };
 
 export function MessageActions({
   isRead,
   onToggleRead,
-  onArchive,
   onDelete,
 }: MessageActionsProps) {
   return (
@@ -31,15 +29,7 @@ export function MessageActions({
         {isRead ? <Mail size={16} /> : <MailOpen size={16} />}
         <span>{isRead ? "Mark as Unread" : "Mark as Read"}</span>
       </Button>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={onArchive}
-        className={ACTION_BUTTON_STYLE}
-      >
-        <Archive size={16} />
-        <span>Archive</span>
-      </Button>
+
       <Button
         type="button"
         variant="outline"

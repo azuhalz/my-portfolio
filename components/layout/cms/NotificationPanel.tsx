@@ -6,6 +6,8 @@ import type { ContactMessage } from "@/lib/data/message-data";
 type NotificationPanelProps = {
   unreadCount: number;
   messages: ContactMessage[];
+  isLoading: boolean;
+  isMarking: boolean;
   onMarkAllAsRead: () => void;
   onNavigate: () => void;
 };
@@ -13,6 +15,8 @@ type NotificationPanelProps = {
 export function NotificationPanel({
   unreadCount,
   messages,
+  isLoading,
+  isMarking,
   onMarkAllAsRead,
   onNavigate,
 }: NotificationPanelProps) {
@@ -20,13 +24,14 @@ export function NotificationPanel({
     <div>
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <h2 className="text-base font-semibold text-text-primary">Messages</h2>
+
         <button
           type="button"
           onClick={onMarkAllAsRead}
-          disabled={unreadCount === 0}
+          disabled={unreadCount === 0 || isMarking || isLoading}
           className="cursor-pointer text-sm text-primary transition-colors hover:text-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Mark all as read
+          {isMarking ? "Updating..." : "Mark all as read"}
         </button>
       </div>
 
@@ -36,11 +41,13 @@ export function NotificationPanel({
             <span className="flex size-11 items-center justify-center rounded-full bg-primary/15 text-primary">
               <Mail size={20} />
             </span>
+
             <div>
               <p className="text-sm font-semibold text-text-primary">
                 {unreadCount} unread{" "}
                 {unreadCount === 1 ? "message" : "messages"}
               </p>
+
               <p className="mt-0.5 text-xs text-text-secondary">
                 You have {unreadCount} unread{" "}
                 {unreadCount === 1 ? "message" : "messages"} from your portfolio
@@ -50,7 +57,11 @@ export function NotificationPanel({
           </div>
         )}
 
-        {messages.length > 0 ? (
+        {isLoading ? (
+          <p className="px-5 py-8 text-center text-sm text-text-secondary">
+            Loading messages...
+          </p>
+        ) : messages.length > 0 ? (
           messages.map((message) => (
             <NotificationItem
               key={message.id}

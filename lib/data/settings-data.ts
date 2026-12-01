@@ -1,16 +1,18 @@
 export const MIN_PASSWORD_LENGTH = 8;
 
-// Akun admin CMS (sementara data contoh, nanti dari backend)
-export const accountData = {
-  email: "ahmadzuhalzhafran@gmail.com",
+export type AccountData = {
+  name: string;
+  email: string;
 };
 
 export type PasswordFormData = {
+  currentPassword: string;
   newPassword: string;
   confirmPassword: string;
 };
 
 export const initialPasswordFormData: PasswordFormData = {
+  currentPassword: "",
   newPassword: "",
   confirmPassword: "",
 };

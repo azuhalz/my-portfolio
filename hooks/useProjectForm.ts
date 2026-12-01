@@ -9,8 +9,22 @@ export type ProjectStringField = Exclude<
 
 export type ProjectFormState = ReturnType<typeof useProjectForm>;
 
-export function useProjectForm(initialData: Project = emptyProject) {
+export function useProjectForm(
+  initialData: Project = emptyProject,
+  initialImageIds: (number | null)[] = [],
+) {
   const [formData, setFormData] = useState<Project>(initialData);
+  const [imageFiles, setImageFiles] = useState<Record<number, File>>({});
+  const [imageIds, setImageIds] = useState<(number | null)[]>(initialImageIds);
+  const [removedImageIds, setRemovedImageIds] = useState<number[]>([]);
+
+  const markImageAsRemoved = (imageId: number | null | undefined) => {
+    if (imageId == null) return;
+
+    setRemovedImageIds((prev) =>
+      prev.includes(imageId) ? prev : [...prev, imageId],
+    );
+  };
 
   const handleFieldChange = (field: ProjectStringField, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -47,46 +61,90 @@ export function useProjectForm(initialData: Project = emptyProject) {
     }));
   };
 
-  // Gambar: index 0 = cover, index 1 dst = gallery
-  const handleCoverChange = (url: string) => {
-    setFormData((prev) => {
-      const nextImages = [...prev.image];
-      nextImages[0] = url;
-      return { ...prev, image: nextImages };
+  // Images: index 0 = cover, index 1 dst = gallery
+  const handleCoverChange = (file: File | null) => {
+    markImageAsRemoved(imageIds[0]);
+
+    setImageIds((prev) => {
+      const next = [...prev];
+      next[0] = null;
+      return next;
     });
+
+    setImageFiles((prev) => {
+      const next = { ...prev };
+
+      if (file) next[0] = file;
+      else delete next[0];
+
+      return next;
+    });
+
+    if (!file) {
+      setFormData((prev) => ({
+        ...prev,
+        image: prev.image.map((url, index) => (index === 0 ? "" : url)),
+      }));
+    }
   };
 
-  const handleAddGalleryImage = (url: string = "") => {
-    setFormData((prev) => {
-      const nextImages = prev.image.length === 0 ? ["", url] : [...prev.image, url];
-      return { ...prev, image: nextImages };
-    });
+  const handleAddGalleryImage = () => {
+    setFormData((prev) => ({
+      ...prev,
+      image: [...prev.image, ""],
+    }));
+
+    setImageIds((prev) => [...prev, null]);
   };
 
-  const handleGalleryChange = (galleryIndex: number, url: string) => {
-    // galleryIndex 0 berarti index 1 pada prev.image
+  const handleGalleryChange = (galleryIndex: number, file: File) => {
     const imageIndex = galleryIndex + 1;
-    setFormData((prev) => {
-      const nextImages = [...prev.image];
-      while (nextImages.length <= imageIndex) {
-        nextImages.push("");
-      }
-      nextImages[imageIndex] = url;
-      return { ...prev, image: nextImages };
+
+    markImageAsRemoved(imageIds[imageIndex]);
+
+    setImageIds((prev) => {
+      const next = [...prev];
+      next[imageIndex] = null;
+      return next;
     });
+
+    setImageFiles((prev) => ({
+      ...prev,
+      [imageIndex]: file,
+    }));
   };
 
   const handleRemoveGalleryImage = (galleryIndex: number) => {
-    // galleryIndex 0 berarti index 1 pada prev.image
     const imageIndex = galleryIndex + 1;
+
+    markImageAsRemoved(imageIds[imageIndex]);
+
     setFormData((prev) => ({
       ...prev,
       image: removeItemAt(prev.image, imageIndex),
     }));
+
+    setImageIds((prev) => removeItemAt(prev, imageIndex));
+
+    setImageFiles((prev) => {
+      const next: Record<number, File> = {};
+
+      Object.entries(prev).forEach(([index, file]) => {
+        const oldIndex = Number(index);
+
+        if (oldIndex < imageIndex) next[oldIndex] = file;
+        else if (oldIndex > imageIndex) next[oldIndex - 1] = file;
+      });
+
+      return next;
+    });
   };
 
   return {
     formData,
+    imageFiles,
+    imageIds,
+    removedImageIds,
     handleFieldChange,
     handleAddTech,
     handleRemoveTech,

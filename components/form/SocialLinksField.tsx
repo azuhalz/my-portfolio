@@ -2,11 +2,14 @@ import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
 import type { SocialIconType, SocialLink } from "@/lib/data/contact-data";
+import { getSocialHref } from "@/lib/utils/social-link";
 
 type SocialLinksFieldProps = {
   socials: SocialLink[];
   onChange: (index: number, newUrl: string) => void;
   variant?: "plain" | "boxed";
+  disabled?: boolean;
+  required?: boolean;
 };
 
 const SOCIAL_ICONS: Record<SocialIconType, ReactNode> = {
@@ -16,13 +19,11 @@ const SOCIAL_ICONS: Record<SocialIconType, ReactNode> = {
 };
 
 const VARIANT_STYLES = {
-  // Ikon polos di kiri, ikon buka link di dalam input (dipakai Hero)
   plain: {
     icon: "flex h-9 w-9 shrink-0 items-center justify-center text-text-primary",
     input: "py-2 pl-3.5 pr-10",
     link: "absolute right-3 top-1/2 -translate-y-1/2",
   },
-  // Ikon dalam kotak di kiri, tombol buka link menempel di kanan input (dipakai Contact)
   boxed: {
     icon: "flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-text-primary",
     input: "py-2.5 pl-3.5 pr-14",
@@ -34,6 +35,8 @@ export function SocialLinksField({
   socials,
   onChange,
   variant = "plain",
+  disabled = false,
+  required = false,
 }: SocialLinksFieldProps) {
   const styles = VARIANT_STYLES[variant];
 
@@ -41,6 +44,7 @@ export function SocialLinksField({
     <div className="flex flex-col gap-3">
       <span className="text-sm font-medium text-text-secondary">
         Social Links
+        {required && <span className="text-red-400 ml-1">*</span>}
       </span>
 
       <div className="flex flex-col gap-2.5">
@@ -55,14 +59,22 @@ export function SocialLinksField({
                 type="text"
                 value={social.url}
                 onChange={(e) => onChange(index, e.target.value)}
-                placeholder={`URL untuk ${social.name}`}
+                placeholder={
+                  social.iconType === "email"
+                    ? "your@email.com"
+                    : social.iconType === "linkedin"
+                      ? "linkedin.com/in/username"
+                      : "github.com/username"
+                }
                 aria-label={`URL untuk ${social.name}`}
-                className={`w-full rounded-lg border border-border bg-card text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-primary focus:outline-none transition-colors ${styles.input}`}
+                disabled={disabled}
+                required={required}
+                className={`w-full rounded-lg border border-border bg-card text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-primary focus:outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${styles.input}`}
               />
 
               {social.url ? (
                 <a
-                  href={social.url}
+                  href={getSocialHref(social.url, social.iconType)}
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`Buka ${social.name}`}

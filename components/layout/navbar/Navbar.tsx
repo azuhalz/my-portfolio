@@ -1,10 +1,18 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { NavbarLogo } from "./NavbarLogo";
 import { NavbarLinks } from "./NavbarLinks";
 import { NavbarActions } from "./NavbarActions";
 import { NavbarMobileMenu } from "./NavbarMobileMenu";
 import { useNavbarLogic } from "@/hooks/useNavbarLogic";
+import { apiRequest } from "@/lib/api";
+
+type ContactApiResponse = {
+  cv_file_name: string | null;
+};
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 
 export function Navbar() {
   const {
@@ -14,6 +22,28 @@ export function Navbar() {
     handleNavLinkClick,
     handleMenuToggle,
   } = useNavbarLogic();
+
+  const [cvUrl, setCvUrl] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    apiRequest<ContactApiResponse>("/api/contact")
+      .then((data) => {
+        if (!isMounted) return;
+
+        if (data.cv_file_name) {
+          setCvUrl(`${API_BASE_URL}/api/contact/cv`);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to fetch CV information:", error);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <nav className="sticky top-0 z-10 bg-background">
@@ -31,6 +61,7 @@ export function Navbar() {
         <NavbarActions
           isMenuOpen={isMenuOpen}
           onMenuToggle={handleMenuToggle}
+          cvUrl={cvUrl}
         />
       </div>
 
@@ -39,6 +70,7 @@ export function Navbar() {
         pathname={pathname}
         activeMenu={activeMenu}
         onLinkClick={handleNavLinkClick}
+        cvUrl={cvUrl}
       />
     </nav>
   );

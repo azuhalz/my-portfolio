@@ -3,10 +3,16 @@ import { Award, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { useResponsivePagination } from "@/hooks/useResponsivePagination";
-import { certificationsData as certifications } from "@/lib/data/certifications-data";
+import type { Certification } from "@/lib/data/certifications-data";
 import { CertificationCard } from "./CertificationCard";
 
-export default function CertificationCarousel() {
+type CertificationCarouselProps = {
+  certifications: Certification[];
+};
+
+export default function CertificationCarousel({
+  certifications,
+}: CertificationCarouselProps) {
   const {
     activePage,
     totalPages,
@@ -25,7 +31,6 @@ export default function CertificationCarousel() {
         <SectionHeading title="Certifications" icon={<Award size={24} />} />
       </div>
 
-      {/* Satu halaman menampilkan item sesuai ukuran layar, lalu bergeser horizontal. */}
       <div className="flex items-center gap-3 pt-2">
         {showNavigation && (
           <Button
@@ -48,12 +53,11 @@ export default function CertificationCarousel() {
             {certificationPages.map((page, pageIndex) => (
               <div
                 key={pageIndex}
-                // Menggunakan grid statis, isi array otomatis disesuaikan oleh hook
                 className="w-full shrink-0 gap-3 grid grid-cols-1 md:grid-cols-3"
               >
                 {page.map((cert) => (
                   <CertificationCard
-                    key={cert.credentialUrl}
+                    key={cert.id ?? cert.credentialUrl}
                     certification={cert}
                   />
                 ))}

@@ -1,17 +1,21 @@
 import { FormActions } from "@/components/form/FormActions";
 import { TextInputField } from "@/components/form/TextInputField";
 import { Card } from "@/components/ui/Card";
-import type { Certification } from "@/lib/data/certifications-data";
+import type { CertificationFormData } from "@/lib/data/certifications-data";
 
 type CertificationFormProps = {
-  formData: Certification;
-  onFieldChange: (field: keyof Certification, value: string) => void;
+  formData: CertificationFormData;
+  heading: string;
+  submitLabel: string;
+  onFieldChange: (field: keyof CertificationFormData, value: string) => void;
   onSubmit: () => void;
   onCancel: () => void;
 };
 
 export function CertificationForm({
   formData,
+  heading,
+  submitLabel,
   onFieldChange,
   onSubmit,
   onCancel,
@@ -24,9 +28,7 @@ export function CertificationForm({
       }}
     >
       <Card className="flex flex-col gap-5 p-6 md:p-8">
-        <h3 className="text-lg font-semibold text-text-primary">
-          Certification Information
-        </h3>
+        <h3 className="text-lg font-semibold text-text-primary">{heading}</h3>
 
         <TextInputField
           label="Certificate Title"
@@ -35,6 +37,7 @@ export function CertificationForm({
           placeholder="e.g., Learn to Build Web Applications with React"
           required
         />
+
         <TextInputField
           label="Issuer"
           value={formData.issuer}
@@ -51,6 +54,7 @@ export function CertificationForm({
             onChange={(val) => onFieldChange("issuedDate", val)}
             required
           />
+
           <TextInputField
             label="Expiration Date (Optional)"
             type="month"
@@ -68,7 +72,7 @@ export function CertificationForm({
           required
         />
 
-        <FormActions submitLabel="Create Certification" onCancel={onCancel} />
+        <FormActions submitLabel={submitLabel} onCancel={onCancel} />
       </Card>
     </form>
   );

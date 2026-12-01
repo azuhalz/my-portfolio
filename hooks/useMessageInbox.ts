@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { usePagination } from "@/hooks/usePagination";
 import type { ContactMessage } from "@/lib/data/message-data";
 import { sortMessagesNewestFirst } from "@/lib/utils/message";
@@ -33,15 +33,14 @@ export function useMessageInbox(initialMessages: ContactMessage[]) {
     sortMessagesNewestFirst(initialMessages)[0]?.id ?? null,
   );
 
-  // Pesan yang diarsipkan tidak tampil di inbox
-  const inboxMessages = sortMessagesNewestFirst(
-    messages.filter((message) => !message.isArchived),
-  );
+  const inboxMessages = sortMessagesNewestFirst(messages);
+
   const unreadCount = inboxMessages.filter((message) => !message.isRead).length;
 
   const filteredMessages = inboxMessages.filter(
     (message) => matchesFilter(message, filter) && matchesQuery(message, query),
   );
+
   const {
     pagedItems: pagedMessages,
     currentPage,
@@ -51,6 +50,13 @@ export function useMessageInbox(initialMessages: ContactMessage[]) {
 
   const selectedMessage =
     inboxMessages.find((message) => message.id === selectedId) ?? null;
+
+  const loadMessages = useCallback((nextMessages: ContactMessage[]) => {
+    const sortedMessages = sortMessagesNewestFirst(nextMessages);
+
+    setMessages(sortedMessages);
+    setSelectedId(sortedMessages[0]?.id ?? null);
+  }, []);
 
   const updateMessage = (id: string, changes: Partial<ContactMessage>) => {
     setMessages((prev) =>
@@ -75,11 +81,13 @@ export function useMessageInbox(initialMessages: ContactMessage[]) {
     if (target) updateMessage(id, { isRead: !target.isRead });
   };
 
-  const archiveMessage = (id: string) => {
-    updateMessage(id, { isArchived: true });
-  };
-
   const deleteMessage = (id: string) => {
+    const nextMessage = inboxMessages.find((message) => message.id !== id);
+
+    if (selectedId === id) {
+      setSelectedId(nextMessage?.id ?? null);
+    }
+
     setMessages((prev) => prev.filter((message) => message.id !== id));
   };
 
@@ -96,8 +104,9 @@ export function useMessageInbox(initialMessages: ContactMessage[]) {
     changeQuery,
     setPage,
     selectMessage: setSelectedId,
+    loadMessages,
+    updateMessage,
     toggleRead,
-    archiveMessage,
     deleteMessage,
   };
 }

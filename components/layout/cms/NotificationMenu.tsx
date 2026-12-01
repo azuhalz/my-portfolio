@@ -4,11 +4,10 @@ import { Bell } from "lucide-react";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { NotificationPanel } from "./NotificationPanel";
 import { useMessageNotifications } from "@/hooks/useMessageNotifications";
-import { messagesData } from "@/lib/data/message-data";
 
 export function NotificationMenu() {
-  const { unreadCount, recentMessages, markAllAsRead } =
-    useMessageNotifications(messagesData);
+  const { unreadCount, recentMessages, isLoading, isMarking, markAllAsRead } =
+    useMessageNotifications();
 
   return (
     <Dropdown
@@ -25,9 +24,10 @@ export function NotificationMenu() {
           }`}
         >
           <Bell size={22} />
+
           {unreadCount > 0 && (
             <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] text-white">
-              {unreadCount}
+              {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
         </button>
@@ -37,6 +37,8 @@ export function NotificationMenu() {
         <NotificationPanel
           unreadCount={unreadCount}
           messages={recentMessages}
+          isLoading={isLoading}
+          isMarking={isMarking}
           onMarkAllAsRead={markAllAsRead}
           onNavigate={close}
         />

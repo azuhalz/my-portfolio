@@ -1,4 +1,4 @@
-import { Calendar, CirclePlus, ExternalLink } from "lucide-react";
+import { Calendar, CirclePlus, ExternalLink, Save } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { BulletListField } from "@/components/form/BulletListField";
 import { FormActions } from "@/components/form/FormActions";
@@ -17,11 +17,17 @@ import {
 
 type ProjectFormProps = {
   form: ProjectFormState;
+  isEditing?: boolean;
   onSubmit: () => void;
   onCancel: () => void;
 };
 
-export function ProjectForm({ form, onSubmit, onCancel }: ProjectFormProps) {
+export function ProjectForm({
+  form,
+  isEditing = false,
+  onSubmit,
+  onCancel,
+}: ProjectFormProps) {
   const { formData, handleFieldChange } = form;
 
   return (
@@ -81,6 +87,7 @@ export function ProjectForm({ form, onSubmit, onCancel }: ProjectFormProps) {
             options={projectTypeOptions}
             value={formData.type}
             onChange={(val) => handleFieldChange("type", val)}
+            required
           />
           <SelectField
             label="Role"
@@ -94,6 +101,7 @@ export function ProjectForm({ form, onSubmit, onCancel }: ProjectFormProps) {
             value={formData.timeline}
             onChange={(val) => handleFieldChange("timeline", val)}
             placeholder="2025"
+            required
           />
         </div>
 
@@ -103,6 +111,7 @@ export function ProjectForm({ form, onSubmit, onCancel }: ProjectFormProps) {
           onChange={(val) => handleFieldChange("overview", val)}
           placeholder="Describe your project, its purpose, features, and impact..."
           rows={3}
+          required
         />
 
         <BulletListField
@@ -125,8 +134,8 @@ export function ProjectForm({ form, onSubmit, onCancel }: ProjectFormProps) {
         />
 
         <FormActions
-          submitLabel="Create Project"
-          submitIcon={<CirclePlus size={18} />}
+          submitLabel={isEditing ? "Save Changes" : "Create Project"}
+          submitIcon={isEditing ? <Save size={18} /> : <CirclePlus size={18} />}
           onCancel={onCancel}
         />
       </Card>

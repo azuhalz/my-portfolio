@@ -1,6 +1,6 @@
 import { ArrowDownUp, Search } from "lucide-react";
 
-export type ProjectSort = "newest" | "oldest" | "title";
+export type ProjectSort = "popular" | "newest" | "oldest" | "title";
 
 type ProjectSearchProps = {
   query: string;
@@ -36,6 +36,7 @@ export function ProjectSearch({
           onChange={(event) => onSortChange(event.target.value as ProjectSort)}
           className="cursor-pointer bg-transparent text-white outline-none"
         >
+          <option value="popular">Sort by: Popular</option>
           <option value="newest">Sort by: Newest</option>
           <option value="oldest">Sort by: Oldest</option>
           <option value="title">Sort by: A–Z</option>

@@ -23,7 +23,11 @@ export function EducationList({
       addLabel="Add Education"
       onAdd={onAdd}
       onReorder={onReorder}
-      getKey={(education) => `${education.institution}-${education.startYear}`}
+      getKey={(education) =>
+        education.id !== undefined
+          ? String(education.id)
+          : `${education.institution}-${education.startYear}`
+      }
       renderItem={(education, order) => (
         <EducationItem
           education={education}

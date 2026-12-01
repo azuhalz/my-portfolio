@@ -13,6 +13,8 @@ import {
 
 type EducationFormProps = {
   formData: Education;
+  heading: string;
+  submitLabel: string;
   onFieldChange: (field: keyof Education, value: string) => void;
   onSubmit: () => void;
   onCancel: () => void;
@@ -20,6 +22,8 @@ type EducationFormProps = {
 
 export function EducationForm({
   formData,
+  heading,
+  submitLabel,
   onFieldChange,
   onSubmit,
   onCancel,
@@ -33,10 +37,8 @@ export function EducationForm({
         onSubmit();
       }}
     >
-      <Card className="flex flex-col gap-5 p-6 md:p-8 bg-card/60">
-        <h3 className="text-lg font-semibold text-text-primary">
-          Add New Education
-        </h3>
+      <Card className="flex flex-col gap-5 bg-card/60 p-6 md:p-8">
+        <h3 className="text-lg font-semibold text-text-primary">{heading}</h3>
 
         <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
           <TextInputField
@@ -56,6 +58,7 @@ export function EducationForm({
             onChange={(val) => onFieldChange("level", val)}
             required
           />
+
           <TextInputField
             label="Field of Study"
             value={formData.fieldOfStudy}
@@ -73,6 +76,7 @@ export function EducationForm({
             onChange={(val) => onFieldChange("startYear", val)}
             required
           />
+
           <div className="flex flex-col gap-2.5">
             <SelectField
               label="End Year (or Expected)"
@@ -84,9 +88,10 @@ export function EducationForm({
               disabled={isCurrentlyStudying}
               required={!isCurrentlyStudying}
             />
+
             <CheckboxField
               label="Currently studying here"
-              hint="Centang jika masih berkuliah atau bersekolah. Periode akan tampil sebagai Present."
+              hint="Check this if you are still studying here. The period will show as Present."
               checked={isCurrentlyStudying}
               onChange={(checked) =>
                 onFieldChange("endYear", checked ? EDUCATION_ONGOING : "")
@@ -102,7 +107,7 @@ export function EducationForm({
           />
         </div>
 
-        <FormActions submitLabel="Save Education" onCancel={onCancel} />
+        <FormActions submitLabel={submitLabel} onCancel={onCancel} />
       </Card>
     </form>
   );
