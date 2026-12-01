@@ -8,26 +8,52 @@ import { Dropdown } from "@/components/ui/Dropdown";
 import { apiRequest } from "@/lib/api";
 import type { AccountData } from "@/lib/data/settings-data";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
+
+function getImageUrl(url: string) {
+  if (!url) return "";
+
+  if (/^(https?:|blob:|data:)/.test(url)) {
+    return url;
+  }
+
+  if (url.startsWith("/api/") && API_BASE_URL) {
+    return `${API_BASE_URL}${url}`;
+  }
+
+  return url;
+}
+
 export function ProfileMenu() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [account, setAccount] = useState<AccountData | null>(null);
+  const [profileImage, setProfileImage] = useState("");
 
   useEffect(() => {
     let isActive = true;
 
-    async function fetchAdmin() {
-      try {
-        const data = await apiRequest<AccountData>("/api/admin");
-        if (isActive) {
-          setAccount({ name: data.name, email: data.email });
-        }
-      } catch {
-        // Ignore fetch errors in header menu
+    async function fetchProfileData() {
+      const [adminResult, heroResult] = await Promise.allSettled([
+        apiRequest<AccountData>("/api/admin"),
+        apiRequest<{ profile_image_url?: string }>("/api/hero"),
+      ]);
+
+      if (!isActive) return;
+
+      if (adminResult.status === "fulfilled") {
+        setAccount({
+          name: adminResult.value.name,
+          email: adminResult.value.email,
+        });
+      }
+
+      if (heroResult.status === "fulfilled" && heroResult.value.profile_image_url) {
+        setProfileImage(getImageUrl(heroResult.value.profile_image_url));
       }
     }
 
-    void fetchAdmin();
+    void fetchProfileData();
 
     const handleProfileUpdated = (event: Event) => {
       const customEvent = event as CustomEvent<AccountData>;
@@ -74,13 +100,20 @@ export function ProfileMenu() {
           aria-haspopup="menu"
           className="flex items-center gap-4 rounded-lg text-left"
         >
-          <Image
-            src="/profile4.png"
-            alt={account?.name ?? "Admin"}
-            width={46}
-            height={46}
-            className="size-11 rounded-full border border-primary/60 object-cover"
-          />
+          {profileImage ? (
+            <Image
+              src={profileImage}
+              alt={account?.name ?? "Admin"}
+              width={46}
+              height={46}
+              unoptimized
+              className="size-11 rounded-full border border-primary/60 object-cover"
+            />
+          ) : (
+            <div className="flex size-11 items-center justify-center rounded-full border border-primary/60 bg-primary/15 text-sm font-semibold text-primary">
+              {(account?.name ?? "A").charAt(0).toUpperCase()}
+            </div>
+          )}
           <div className="leading-5">
             <p className="text-sm font-medium">{account?.name ?? "Admin"}</p>
             <p className="text-xs text-text-secondary">
