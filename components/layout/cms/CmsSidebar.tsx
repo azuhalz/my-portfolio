@@ -62,7 +62,9 @@ export function CmsSidebar() {
         })}
       </nav>
 
-      <p className="mt-auto px-6 text-xs text-text-secondary">AZZ CMS v1.0.0</p>
+      <p className="mt-auto px-6 text-xs text-text-secondary">
+        Zuhal CMS v1.0.0
+      </p>
     </aside>
   );
 }
