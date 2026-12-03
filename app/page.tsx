@@ -6,6 +6,7 @@ import Experience from "@/components/sections/Experience";
 import Education from "@/components/sections/Education";
 import Organizational from "@/components/sections/Organizational";
 import Certifications from "@/components/sections/certifications/Certifications";
+import Contact from "@/components/sections/contact/Contact";
 
 export default function HomePage() {
   return (
@@ -18,6 +19,7 @@ export default function HomePage() {
       <Education />
       <Organizational />
       <Certifications />
+      <Contact />
     </div>
   );
 }
